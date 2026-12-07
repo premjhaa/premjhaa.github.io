@@ -29,7 +29,7 @@
     "url": "https://premjhaa.github.io/",
     "image": "https://premjhaa.github.io/author-square.jpg",
     "jobTitle": "Author",
-    "description": "Indian author of Pages I Never Sent.",
+    "description": "Prem Jha is an Indian author and emerging writer based in Chandigarh, India. He is the author of Pages I Never Sent, his debut book.",
     "homeLocation": {
       "@type": "Place",
       "name": "Chandigarh, India"
@@ -60,6 +60,7 @@
 {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": "https://premjhaa.github.io/#person",
   "name": "Prem Jha",
   "alternateName": "premjha097",
   "jobTitle": "Author",
@@ -85,21 +86,41 @@
 {
   "@context": "https://schema.org",
   "@type": "Book",
+  "@id": "https://premjhaa.github.io/#book",
   "name": "Pages I Never Sent",
-    "author": { "@type": "Person", "name": "Prem Jha", "url": "https://premjhaa.github.io/" },
+  "author": {
+    "@id": "https://premjhaa.github.io/#person"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Inknest Press"
+  },
   "inLanguage": "en",
   "datePublished": "2026-11-27",
   "image": "https://premjhaa.github.io/cover.jpg",
+  "url": "https://premjhaa.github.io/where-to-buy.html",
   "description": "Pages I Never Sent is the debut book by Indian author Prem Jha - about the feelings that were never sent and the words left unsaid.",
-  "workExample": {
-    "@type": "Book",
-    "bookFormat": "https://schema.org/EBook",
-    "url": "https://books.apple.com/us/book/pages-i-never-sent/id6839966834",
-    "sameAs": [
-      "https://books.apple.com/us/book/pages-i-never-sent/id6839966834",
-      "https://www.kobo.com/in/en/ebook/pages-i-never-sent"
-    ]
-  }
+  "sameAs": [
+    "https://www.goodreads.com/book/show/267916366"
+  ],
+  "workExample": [
+    {
+      "@type": "Book",
+      "bookFormat": "https://schema.org/Paperback",
+      "isbn": "9798237990034",
+      "url": "https://www.amazon.in/gp/product/B0HTD53P8H"
+    },
+    {
+      "@type": "Book",
+      "bookFormat": "https://schema.org/EBook",
+      "isbn": "9798237074598",
+      "url": "https://books.apple.com/us/book/pages-i-never-sent/id6839966834",
+      "sameAs": [
+        "https://books.apple.com/us/book/pages-i-never-sent/id6839966834",
+        "https://www.kobo.com/in/en/ebook/pages-i-never-sent"
+      ]
+    }
+  ]
 }
 </script>
 <style>
