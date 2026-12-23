@@ -67,9 +67,55 @@
 		revealables.forEach(function (el) { observer.observe(el); });
 	}
 
-	/* 3 · Parallax ------------------------------------------------------ */
+	/* 3 · Frame-rate guard ----------------------------------------------
+	 * Phones get parallax and tilt too, at a third of the desktop amount.
+	 * The first two seconds of scrolling are sampled: if more than 30% of
+	 * frames miss the 60 fps budget, both effects are dropped for the rest
+	 * of the session and the page falls back to reveals only.
+	 * ------------------------------------------------------------------ */
+	var root = document.documentElement;
+	var motionLite = false;
 	var layers = [].slice.call(document.querySelectorAll('[data-parallax]'));
-	var parallaxOn = !reduce.matches && wide.matches && layers.length > 0;
+	var tiltEls = [].slice.call(document.querySelectorAll('[data-tilt]'));
+	var desktopAmount = function () { return wide.matches ? 1 : 0.34; };
+
+	function dropMotion() {
+		if (motionLite) { return; }
+		motionLite = true;
+		root.classList.add('motion-lite');
+		parallaxOn = false;
+		layers.forEach(function (el) { el.style.setProperty('--py', '0px'); });
+		tiltEls.forEach(function (el) {
+			el.classList.remove('is-tilting');
+			el.style.setProperty('--rx', '0deg');
+			el.style.setProperty('--ry', '0deg');
+		});
+	}
+
+	var guard = { started: false, done: false, frames: 0, slow: 0, start: 0, last: 0 };
+
+	function guardFrame(ts) {
+		if (guard.done) { return; }
+		if (!guard.start) { guard.start = ts; guard.last = ts; }
+		guard.frames++;
+		if (ts - guard.last > 24) { guard.slow++; }
+		guard.last = ts;
+		if (ts - guard.start < 2000) {
+			window.requestAnimationFrame(guardFrame);
+		} else {
+			guard.done = true;
+			if (guard.frames > 30 && guard.slow / guard.frames > 0.3) { dropMotion(); }
+		}
+	}
+
+	function startGuard() {
+		if (guard.started || guard.done) { return; }
+		guard.started = true;
+		window.requestAnimationFrame(guardFrame);
+	}
+
+	/* 4 · Parallax ------------------------------------------------------ */
+	var parallaxOn = !reduce.matches && layers.length > 0;
 	var ticking = false;
 
 	function measure(el) {
@@ -91,9 +137,10 @@
 		if (!parallaxOn) { return; }
 		var vh = window.innerHeight;
 		var scroll = window.pageYOffset;
+		var amount = desktopAmount();
 
 		layers.forEach(function (el) {
-			var speed = parseFloat(el.getAttribute('data-parallax')) || 0.06;
+			var speed = (parseFloat(el.getAttribute('data-parallax')) || 0.06) * amount;
 			var center = el.makhanaTop + el.makhanaHeight / 2 - scroll;
 			if (center < -vh * 0.75 || center > vh * 1.75) { return; }
 			var offset = (center - vh / 2) * speed;
@@ -110,7 +157,10 @@
 	if (layers.length) {
 		measureAll();
 		paint();
-		window.addEventListener('scroll', requestPaint, { passive: true });
+		window.addEventListener('scroll', function () {
+			startGuard();
+			requestPaint();
+		}, { passive: true });
 		window.addEventListener('resize', function () {
 			measureAll();
 			requestPaint();
@@ -121,7 +171,7 @@
 		});
 
 		var onModeChange = function () {
-			parallaxOn = !reduce.matches && wide.matches;
+			parallaxOn = !reduce.matches && !motionLite;
 			if (parallaxOn) {
 				measureAll();
 				paint();
@@ -131,36 +181,66 @@
 		};
 
 		if (wide.addEventListener) {
-			wide.addEventListener('change', onModeChange);
+			wide.addEventListener('change', function () { measureAll(); onModeChange(); });
 			reduce.addEventListener('change', onModeChange);
 		}
 	}
 
-	/* 4 · Pointer tilt -------------------------------------------------- */
-	if (!reduce.matches && fine.matches) {
-		[].forEach.call(document.querySelectorAll('[data-tilt]'), function (el) {
+	/* 5 · Pointer and touch tilt ---------------------------------------
+	 * Desktop follows the pointer on hover. On touch it follows a finger
+	 * drag on the card, at a third of the angle. One rAF per frame at most.
+	 * ------------------------------------------------------------------ */
+	if (!reduce.matches && tiltEls.length) {
+		tiltEls.forEach(function (el) {
 			var max = parseFloat(el.getAttribute('data-tilt-max')) || 8;
 			var box = null;
+			var active = false;
+			var pending = null;
+			var queued = false;
 
-			el.addEventListener('pointerenter', function () {
+			function apply() {
+				queued = false;
+				if (!pending || motionLite) { return; }
+				var amount = desktopAmount();
+				el.style.setProperty('--ry', (pending.x * max * amount).toFixed(2) + 'deg');
+				el.style.setProperty('--rx', (-pending.y * max * amount).toFixed(2) + 'deg');
+				pending = null;
+			}
+
+			function start(event) {
+				if (motionLite) { return; }
+				if (event.pointerType === 'mouse' && !wide.matches) { return; }
 				box = el.getBoundingClientRect();
+				active = true;
 				el.classList.add('is-tilting');
-			});
+			}
 
-			el.addEventListener('pointermove', function (event) {
-				if (!box) { return; }
-				var x = (event.clientX - box.left) / box.width - 0.5;
-				var y = (event.clientY - box.top) / box.height - 0.5;
-				el.style.setProperty('--ry', (x * max).toFixed(2) + 'deg');
-				el.style.setProperty('--rx', (-y * max).toFixed(2) + 'deg');
-			});
+			function move(event) {
+				if (!active || !box || motionLite) { return; }
+				pending = {
+					x: (event.clientX - box.left) / box.width - 0.5,
+					y: (event.clientY - box.top) / box.height - 0.5
+				};
+				if (!queued) {
+					queued = true;
+					window.requestAnimationFrame(apply);
+				}
+			}
 
-			el.addEventListener('pointerleave', function () {
+			function end() {
+				active = false;
 				box = null;
 				el.classList.remove('is-tilting');
 				el.style.setProperty('--ry', '0deg');
 				el.style.setProperty('--rx', '0deg');
-			});
+			}
+
+			el.addEventListener('pointerenter', start);
+			el.addEventListener('pointerdown', function (event) { startGuard(); start(event); });
+			el.addEventListener('pointermove', move, { passive: true });
+			el.addEventListener('pointerleave', end);
+			el.addEventListener('pointerup', end);
+			el.addEventListener('pointercancel', end);
 		});
 	}
 })();
