@@ -76,6 +76,18 @@
     revealItems.forEach(function (el) { el.classList.add('is-in'); });
   }
 
+  /* safety net: reveal anything already scrolled past so a fast scroll or a
+     full-page capture never leaves a gap */
+  function sweep() {
+    var vh2 = window.innerHeight;
+    revealItems.forEach(function (el) {
+      if (el.classList.contains('is-in')) return;
+      if (el.getBoundingClientRect().top < vh2 * 1.1) el.classList.add('is-in');
+    });
+  }
+  window.addEventListener('load', function () { window.setTimeout(sweep, 400); });
+  window.addEventListener('scroll', function () { window.requestAnimationFrame(sweep); }, { passive: true });
+
   /* -------------------------------------------------------------- parallax */
   var layers = [].slice.call(document.querySelectorAll('[data-parallax]'));
   var vh = window.innerHeight;
@@ -169,5 +181,34 @@
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { ticking = false; }
+  });
+})();
+
+/* ---------------------------------------------------- shop interactions */
+(function () {
+  'use strict';
+
+  /* quantity stepper in the hero */
+  var qty = document.querySelector('[data-qty]');
+  if (qty) {
+    var out = qty.querySelector('output');
+    var n = parseInt(out.textContent, 10) || 1;
+    var paint = function () { out.textContent = n; };
+    qty.querySelector('[data-qty-plus]').addEventListener('click', function () { n = Math.min(n + 1, 20); paint(); });
+    qty.querySelector('[data-qty-minus]').addEventListener('click', function () { n = Math.max(n - 1, 1); paint(); });
+  }
+
+  /* forms: validate, then show a confirmation state in place */
+  document.querySelectorAll('[data-enquiry]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var field = form.querySelector('input');
+      if (field && !field.checkValidity()) { field.reportValidity(); return; }
+      var ok = document.createElement('p');
+      ok.className = 'form-ok';
+      ok.setAttribute('role', 'status');
+      ok.textContent = 'Thank you. You are on the list.';
+      form.replaceWith(ok);
+    });
   });
 })();
