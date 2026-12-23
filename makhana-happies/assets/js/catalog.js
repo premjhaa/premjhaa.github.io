@@ -37,6 +37,14 @@
     '</li>';
   }
 
+  // ?q= prefills the range search (the WebSite SearchAction points here)
+  var q = new URLSearchParams(location.search).get('q');
+  var searchInput = document.getElementById('range-search');
+  if (q && searchInput) {
+    searchInput.value = q;
+    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
   var grid = document.getElementById('range-grid');
   if (grid) grid.innerHTML = P.map(card).join('');
 

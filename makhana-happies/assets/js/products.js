@@ -1,8 +1,8 @@
 /* Makhana Co. — the one product list.
  *
- * Every product display on the site is rendered from this array: the home page
- * range, the filter chips, the search and the cart. Add an object here and it
- * appears everywhere; no markup needs touching.
+ * GENERATED from mk_products.py. Edit the list there and rebuild: the home page
+ * range, the filter chips, the search, the cart and the Product structured data
+ * all follow from it.
  *
  * Prices are sample figures for the design demo (the page says so next to them).
  * kind: flavours | boxes | bulk — used by the filter chips.
@@ -68,6 +68,7 @@ window.MK_PRODUCTS = [
     tag: 'Most gifted',
     pack: 'FOUR PACKS · 400 G',
     note: 'One of each flavour, boxed. How most people start.',
+    best: '',
     price: 499,
     heat: null,
     img: 'assets/img/pack-1.jpg'
@@ -80,6 +81,7 @@ window.MK_PRODUCTS = [
     tag: '',
     pack: 'THREE MINIS · 75 G',
     note: 'Three flavours in 25 g packs, for the undecided.',
+    best: '',
     price: 99,
     heat: null,
     img: 'assets/img/pack-2.jpg'
@@ -92,8 +94,9 @@ window.MK_PRODUCTS = [
     tag: 'Food service',
     pack: 'BULK · 1 KG',
     note: 'Cafés, offices and sampling counters. Plain or seasoned.',
+    best: '',
     price: 899,
     heat: null,
     img: 'assets/img/pack-3.jpg'
-  }
+  },
 ];
