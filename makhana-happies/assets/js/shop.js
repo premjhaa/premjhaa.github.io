@@ -188,7 +188,7 @@
   function apply() {
     var q = (search && search.value || '').trim().toLowerCase(), shown = 0;
     cards.forEach(function (c) {
-      var hay = ((c.querySelector('h3') || {}).textContent + ' ' + (c.querySelector('.note') || {}).textContent).toLowerCase();
+      var hay = ((c.querySelector('h3') || {}).textContent + ' ' + (c.querySelector('.note') || {}).textContent + ' ' + (c.getAttribute('data-cat') || '')).toLowerCase();
       var ok = (active === 'all' || hay.indexOf(active) > -1) && (!q || hay.indexOf(q) > -1);
       c.hidden = !ok; if (ok) shown++;
     });
