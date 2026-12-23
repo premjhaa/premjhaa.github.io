@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Your cart — Makha Mingles</title>
+<meta name="description" content="Review your Makha Mingles cart and send it as a business enquiry.">
+<meta property="og:title" content="Your cart — Makha Mingles">
+<meta property="og:description" content="Review your Makha Mingles cart and send it as a business enquiry.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/mingles.css">
+<script>document.documentElement.className += ' js';</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="ann"><div class="wrap"><span>A Little Crunch. A Lot of Joy.</span><span>Indian food products &middot; wholesale &middot; global trade</span></div></div>
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html" aria-label="Makha Mingles home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="10" r="3.2"/><circle cx="15.2" cy="11.4" r="2.6"/><circle cx="12" cy="16" r="3.3"/></svg></span>
+      <span class="brand-txt"><b>MAKHA MINGLES</b><span>Good Food. Global Connections.</span></span>
+    </a>
+    <nav class="nav-links" id="navlinks" aria-label="Primary"><a href="index.html">Home</a><a href="products.html">Products</a><a href="global-trade.html">Global Trade</a><a href="wholesale.html">Wholesale</a><a href="private-label.html">Private Label</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+    <div class="nav-tools">
+      <button class="tool" type="button" id="search-toggle" aria-label="Search products" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button class="tool" type="button" id="acct-open" aria-label="Account" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.5"/><path d="M5 20c0-3.5 3.1-5.8 7-5.8s7 2.3 7 5.8"/></svg></button>
+      <button class="tool" type="button" id="cart-open" aria-label="Cart, 0 items" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.1 11.2a1 1 0 0 1-1 .8H8.1a1 1 0 0 1-1-.8z"/><path d="M9.2 8V6.6a2.8 2.8 0 0 1 5.6 0V8"/></svg><span class="count">0</span></button>
+      <a class="btn btn--sm nav-cta" href="contact.html">Business enquiry</a>
+      <button class="burger" type="button" id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <div class="nav-search" id="nav-search">
+    <form role="search" action="products.html">
+      <label class="sr-only" for="q">Search products</label>
+      <input id="q" type="search" name="q" placeholder="Search products, categories, formats">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</header>
+<main id="main">
+<section class="sec sec--tight">
+  <div class="wrap">
+    <span class="eyebrow">Cart</span>
+    <h1 class="h1" style="margin-top:14px;font-size:clamp(2rem,3.6vw,3rem)">Your cart</h1>
+    <p class="lede" style="margin-top:14px">Quantities here are indicative. Trade pricing, case formats and delivery are confirmed on the quotation.</p>
+    <div class="split" style="align-items:start;margin-top:30px">
+      <div>
+        <div id="cart-page-items" style="display:grid;gap:12px"></div>
+        <div id="checkout-wrap" style="margin-top:24px">
+          <h2 class="h3">Enquiry details</h2>
+          <p class="small" style="margin-top:6px">This sends your cart as a business enquiry rather than an order.</p>
+          <div style="margin-top:16px">
+            <form id="cart-form" class="form-card" novalidate>
+              <div class="form-grid">
+                <div class="field"><label for="c-name">Your name</label><input id="c-name" name="name" type="text" required minlength="2"></div>
+                <div class="field"><label for="c-company">Company</label><input id="c-company" name="company" type="text"></div>
+                <div class="field"><label for="c-email">Business email</label><input id="c-email" name="email" type="email" required></div>
+                <div class="field"><label for="c-country">Country</label><input id="c-country" name="country" type="text"></div>
+                <div class="field full"><label for="c-message">Anything else?</label><textarea id="c-message" name="message" placeholder="Destination, timeline, packaging requirements"></textarea></div>
+              </div>
+              <p class="err" data-error hidden>Your cart is empty, so there is nothing to send yet.</p>
+              <div style="margin-top:16px"><button class="btn" type="submit">Send as enquiry</button></div>
+            </form>
+          </div>
+        </div>
+        <div class="form-card" id="cart-done" hidden>
+          <h2 class="h3">Enquiry noted</h2>
+          <p class="lede" style="font-size:.95rem;margin-top:8px">This demo site recorded the enquiry in your browser only. The live site will send it to the business inbox.</p>
+          <div style="margin-top:16px"><a class="btn" href="products.html">Back to products</a></div>
+        </div>
+      </div>
+      <aside class="form-card">
+        <h2 class="h3">Summary</h2>
+        <div class="total" style="margin-top:14px"><span>Items</span><b id="cart-count-page">0</b></div>
+        <div class="total" style="margin-top:8px"><span>Indicative subtotal</span><b id="cart-total-page">&#8377;0</b></div>
+        <p class="small" style="margin-top:12px">Trade prices are quoted per order, so the subtotal here is indicative only.</p>
+        <div style="margin-top:16px"><a class="btn btn--line btn--block" href="products.html">Add more products</a></div>
+      </aside>
+    </div>
+  </div>
+</section>
+</main><footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="10" r="3.2"/><circle cx="15.2" cy="11.4" r="2.6"/><circle cx="12" cy="16" r="3.3"/></svg></span>
+        <span class="brand-txt"><b>MAKHA MINGLES</b><span>A Little Crunch. A Lot of Joy.</span></span></a>
+        <p class="foot-tag">Indian food products, wholesale supply and international trade. Bringing people, flavours and business together through food.</p>
+      </div>
+      <div><h3>Explore</h3><ul>
+        <li><a href="index.html">Home</a></li><li><a href="about.html">About Us</a></li>
+        <li><a href="products.html">Products</a></li><li><a href="global-trade.html">Global Trade</a></li>
+        <li><a href="wholesale.html">Wholesale</a></li><li><a href="private-label.html">Private Label</a></li>
+      </ul></div>
+      <div><h3>Business</h3><ul>
+        <li><a href="contact.html?enquiry=export">Export Enquiries</a></li>
+        <li><a href="partnerships.html">Distribution Partnerships</a></li>
+        <li><a href="wholesale.html">Bulk Orders</a></li>
+        <li><a href="global-trade.html">Product Sourcing</a></li>
+        <li><a href="quality-compliance.html">Quality &amp; Compliance</a></li>
+      </ul></div>
+      <div><h3>Legal &amp; contact</h3><ul>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+        <li><a href="terms.html">Terms and Conditions</a></li>
+        <li><a href="contact.html">Business enquiry form</a></li>
+        <li><a href="partnerships.html">Partnerships</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <p>&copy; 2026 Makha Mingles. All rights reserved.</p>
+      <p>Indian Food Products | Wholesale | Global Trade</p>
+    </div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+  <div class="drawer-head"><h2 id="cart-title">Your cart</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></div>
+  <div class="drawer-body" id="cart-items"></div>
+  <div class="drawer-foot">
+    <div class="total"><span>Subtotal</span><b id="cart-sub">&#8377;0</b></div>
+    <p class="small">Demo cart. Trade quantities and terms are quoted per order.</p>
+    <a class="btn btn--block" href="cart.html">Review cart</a>
+    <button class="link" type="button" data-close>Keep browsing</button>
+  </div>
+</aside>
+<div class="modal" id="acct-modal" role="dialog" aria-modal="true" aria-labelledby="acct-title" hidden>
+  <div class="modal-card">
+    <button class="x" type="button" data-close aria-label="Close">&times;</button>
+    <h2 id="acct-title">Your account</h2>
+    <p class="small">Keep your details on this device for faster enquiries.</p>
+    <div class="tabs" role="tablist">
+      <button class="on" type="button" data-tab="signin" role="tab" aria-selected="true">Sign in</button>
+      <button type="button" data-tab="create" role="tab" aria-selected="false">Create account</button>
+    </div>
+    <form class="stack" data-form="signin">
+      <label>Email<input type="email" name="email" required autocomplete="email"></label>
+      <label>Password<input type="password" name="password" required minlength="8"></label>
+      <p class="err" data-error hidden></p>
+      <button class="btn btn--block" type="submit">Sign in</button>
+      <p class="small">Demo site: sign-in is front-end only.</p>
+    </form>
+    <form class="stack" data-form="create" hidden>
+      <label>Name<input type="text" name="name" required minlength="2"></label>
+      <label>Email<input type="email" name="email" required></label>
+      <label>Password<input type="password" name="password" required minlength="8"></label>
+      <p class="err" data-error hidden></p>
+      <button class="btn btn--block" type="submit">Create account</button>
+    </form>
+    <div class="signed" hidden>
+      <p class="small">Signed in as <b data-user></b></p>
+      <button class="btn btn--line" type="button" data-signout>Sign out</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/mingles.js"></script>
+</body>
+</html>
