@@ -1013,10 +1013,10 @@ a { color: inherit; }
   transform: translate(var(--tx, 0), var(--ty, 0)) scale(1);
 }
 
-/* Parallax layers (desktop only, JavaScript sets --py) -------------------- */
+/* Parallax layers (JavaScript sets --py; a third of the travel on phones) -- */
 [data-parallax] { will-change: transform; }
 
-/* 3D tilt on pointer (desktop only, JavaScript sets --rx / --ry) ---------- */
+/* 3D tilt on pointer or touch (JavaScript sets --rx / --ry) ---------------- */
 [data-tilt] {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -1047,7 +1047,18 @@ a { color: inherit; }
 }
 
 @media (max-width: 860px) {
-  /* Keep the reveal and the numeral scale on phones; drop tilt and parallax. */
+  /* Phones keep parallax and tilt at a third of the desktop travel (set in
+     theme.js). will-change stays off so the compositor is not asked to hold
+     a layer per parallax element on a small GPU. */
   [data-parallax] { will-change: auto; }
-  [data-tilt] { transform: none; }
 }
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  [data-tilt] { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  [data-tilt].is-tilting { transition-duration: 0.12s; }
+}
+
+/* Frame-rate guard: theme.js adds .motion-lite when the first two seconds of
+   scrolling miss the frame budget, and parallax and tilt stop for the session. */
+html.motion-lite [data-parallax] { will-change: auto; }
+html.motion-lite [data-tilt],
+html.motion-lite [data-tilt].is-tilting { transform: none; transition: none; }
