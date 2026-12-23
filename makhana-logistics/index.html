@@ -35,13 +35,13 @@
       <a href="#range" aria-label="Search the shop">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
       </a>
-      <a href="contact.html" aria-label="Account">
+      <button type="button" id="acct-open" aria-label="Trade account">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>
-      </a>
-      <a class="cart-link" href="#range" aria-label="Cart">
+      </button>
+      <button class="cart-link" type="button" id="enq-open" aria-label="Enquiry list">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 7h12l-1.2 12H7.2L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
         <span class="cart-count">0</span>
-      </a>
+      </button>
       <button class="burger" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span></button>
     </div>
   </div>
@@ -131,6 +131,7 @@
               <span class="range__note">Chilli, lime and a slow burn.</span>
               <span class="range__price">Trade price on request</span>
             </div>
+            <button class="btn btn--enq" type="button" data-enq data-name="Peri Peri">Add to enquiry</button>
           </a>
         </article>
         <article class="range__card" data-reveal style="--d:90ms">
@@ -143,6 +144,7 @@
               <span class="range__note">Salt, and nothing else.</span>
               <span class="range__price">Trade price on request</span>
             </div>
+            <button class="btn btn--enq" type="button" data-enq data-name="Himalayan Salt">Add to enquiry</button>
           </a>
         </article>
         <article class="range__card" data-reveal style="--d:180ms">
@@ -156,6 +158,7 @@
               <span class="range__note">Tomato, vinegar, a little sugar.</span>
               <span class="range__price">Trade price on request</span>
             </div>
+            <button class="btn btn--enq" type="button" data-enq data-name="Tangy Tomato">Add to enquiry</button>
           </a>
         </article>
       </div>
@@ -397,6 +400,35 @@
 
 </main>
 
+
+<div class="enq-scrim" id="enq-scrim" hidden></div>
+<aside class="enq-drawer" id="enq-drawer" role="dialog" aria-modal="true" aria-label="Enquiry list" hidden>
+  <div class="enq-head"><h2>Your enquiry list</h2><button type="button" data-enq-close aria-label="Close">&times;</button></div>
+  <div class="enq-body" id="enq-items"></div>
+  <div class="enq-foot">
+    <p class="enq-note">Send this list with your contact details and we will come back with trade terms, case sizes and a sample.</p>
+    <a class="btn" href="contact.html">Send enquiry</a>
+    <button class="btn btn--ghost" type="button" data-enq-close>Keep browsing</button>
+  </div>
+</aside>
+<div class="enq-modal" id="acct-modal" role="dialog" aria-modal="true" aria-label="Trade account" hidden>
+  <div class="enq-card">
+    <button class="enq-x" type="button" data-enq-close aria-label="Close">&times;</button>
+    <h2>Trade account</h2>
+    <p class="enq-note">Sign in to keep your enquiry list and details together on this device.</p>
+    <form id="trade-form" class="enq-form">
+      <label>Business name<input type="text" name="company" required minlength="2"></label>
+      <label>Email<input type="email" name="email" required></label>
+      <label>Password<input type="password" name="password" required minlength="8"></label>
+      <p class="enq-err" id="trade-err" hidden></p>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <div id="trade-signed" hidden>
+      <p class="enq-note">Signed in as <b id="trade-name"></b></p>
+      <button class="btn btn--ghost" type="button" id="trade-out">Sign out</button>
+    </div>
+  </div>
+</div>
 <footer class="site-foot">
   <div class="container">
     <div class="foot__top">
@@ -466,5 +498,6 @@
 </footer>
 
 <script src="assets/js/main.js"></script>
+<script src="assets/js/enq.js"></script>
 </body>
 </html>
