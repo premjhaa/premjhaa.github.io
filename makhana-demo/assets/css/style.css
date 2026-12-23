@@ -30,6 +30,19 @@ Tags: custom-colors, custom-logo, custom-menu, featured-images, translation-read
   --accent-pink: #f0c6cf;
   --accent-red: #d81f26;
 
+  /* Pack artwork — original vector, no photography. Every colour below is a
+     theme variable, so a change in the Customizer restyles the artwork. */
+  --pack-body: #f7f1e6;
+  --surface-warm: #e3d4ba;
+  --nut: #f9f0dd;
+  --nut-line: #a8854f;
+  --bowl-in: rgba(96, 70, 40, 0.13);
+  --flavour-peri: var(--red);
+  --flavour-salt: var(--accent-pink);
+  --flavour-cheese: #d99a2b;
+  --flavour-tomato: #8e1f1c;
+  --flavour-hero: var(--green);
+
   --rule-on-dark: rgba(240, 233, 220, 0.20);
   --rule-on-light: rgba(22, 17, 15, 0.16);
   --stroke-on-dark: rgba(240, 233, 220, 0.30);
@@ -191,6 +204,66 @@ a { color: inherit; }
   letter-spacing: 0.2em;
   text-transform: uppercase;
   opacity: 0.55;
+}
+
+/* ==========================================================================
+   PACK ARTWORK AND PANELS
+   Original vector shapes: a stand-up pouch per flavour, a hero composition
+   and a story composition. Each one is the fallback behind an image slot: put
+   a photo in the slot (Customizer image field, or an <img> in the static
+   build) and the photo wins; with no photo the artwork shows.
+   ========================================================================== */
+.media-frame { position: relative; overflow: hidden; }
+.media-frame > img,
+.media-frame > svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* A photo in the frame hides the vector fallback. */
+.media-frame:has(> img) > svg { display: none; }
+
+.pack-art,
+.panel-art { display: block; width: 100%; height: auto; }
+.panel-art { height: 100%; }
+
+.pack-art--peri   { --band: var(--flavour-peri);   --band-ink: var(--cream); }
+.pack-art--salt   { --band: var(--flavour-salt);   --band-ink: var(--ink); }
+.pack-art--cheese { --band: var(--flavour-cheese); --band-ink: var(--ink); }
+.pack-art--tomato { --band: var(--flavour-tomato); --band-ink: var(--cream); }
+.pack-art--hero   { --band: var(--flavour-hero);   --band-ink: var(--cream); }
+
+.pk-band { fill: var(--band, var(--flavour-peri)); }
+.pk-name {
+  fill: var(--band-ink, var(--cream));
+  font-family: var(--font-display);
+  font-size: 21px;
+  letter-spacing: 0.06em;
+}
+.pk-mark {
+  fill: var(--ink);
+  opacity: 0.7;
+  font-family: var(--font-mono);
+  font-size: 7.4px;
+  letter-spacing: 3.2px;
+}
+.pk-fine {
+  fill: var(--ink);
+  opacity: 0.5;
+  font-family: var(--font-mono);
+  font-size: 6.2px;
+  letter-spacing: 1.8px;
+}
+.nut { fill: var(--nut); }
+.nut-line { fill: none; stroke: var(--nut-line); stroke-width: 1.1; opacity: 0.45; }
+
+/* The range rows carry the pack for their flavour. */
+.row-thumb {
+  display: block;
+  width: 64px;
+  height: 90px;
+  object-fit: cover;
+}
+.row-thumb .pack-art { width: 100%; height: 100%; }
+
+@media (max-width: 720px) {
+  .row-thumb { width: 52px; height: 74px; }
 }
 
 /* ==========================================================================
@@ -420,7 +493,7 @@ a { color: inherit; }
 }
 .row {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1.2fr) minmax(0, 1.5fr) 120px 96px 28px;
+  grid-template-columns: 64px minmax(0, 1.2fr) minmax(0, 1.5fr) 120px 76px 28px;
   gap: clamp(12px, 2vw, 28px);
   align-items: center;
   padding: clamp(15px, 1.8vw, 22px) 0;
@@ -444,7 +517,7 @@ a { color: inherit; }
 .row-title a { text-decoration: none; }
 .row-title a:hover { color: var(--accent); }
 .row-desc { margin: 0; font-size: 13.5px; line-height: 1.5; opacity: 0.78; }
-.row-thumb { width: 96px; height: 72px; object-fit: cover; }
+
 .row-thumb--slot {
   display: grid;
   place-items: center;
@@ -839,9 +912,17 @@ a { color: inherit; }
   .order-num { font-size: clamp(110px, 36vw, 190px); opacity: 0.5; }
 
   /* Rows collapse to: number, title, price, then the description below */
-  .row,
+  .row {
+    grid-template-columns: 34px minmax(0, 1fr) auto 52px;
+    grid-template-areas:
+      "num title price thumb"
+      "desc desc desc thumb";
+    align-items: start;
+    row-gap: 8px;
+    column-gap: 10px;
+  }
   .rows--process .row {
-    grid-template-columns: 38px minmax(0, 1fr) auto;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
     grid-template-areas:
       "num title price"
       "desc desc desc";
@@ -849,11 +930,12 @@ a { color: inherit; }
     row-gap: 8px;
     column-gap: 12px;
   }
+  .row-thumb { grid-area: thumb; align-self: center; }
   .row-num { grid-area: num; font-size: 18px; padding-top: 2px; }
   .row-title { grid-area: title; font-size: 17px; line-height: 1.1; }
   .row-desc { grid-area: desc; font-size: 13px; padding-left: 50px; }
   .row-price, .row-step { grid-area: price; font-size: 11px; padding-top: 3px; }
-  .row-arrow, .row-thumb, .row-thumb--slot { display: none; }
+  .row-arrow, .row-thumb--slot { display: none; }
 
   .panel { font-size: 13px; }
   .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
