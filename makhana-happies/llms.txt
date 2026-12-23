@@ -1,0 +1,28 @@
+# Makhana Co.
+
+> Makhana Co. roasts makhana (fox nuts) in small batches in India and sells it two ways: direct to people in retail packs, and to businesses in wholesale, private-label and export quantities. Four flavours: Peri Peri, Himalayan Salt, Cheese and Tangy Tomato, plus a four-pack box, a sample box and a 1 kg food-service pack.
+
+Key facts
+
+- Product: roasted makhana (fox nut, lotus seed, Euryale ferox). Dry roasted in small lots, seasoned while warm, packed the same day.
+- Flavours: Peri Peri (hot), Himalayan Salt (plain), Cheese, Tangy Tomato (mild).
+- Formats: 100 g retail packs, a four-pack box, a three-pack sample box, and a 1 kg food-service pack.
+- Who it is for: individual snack buyers, and trade buyers such as distributors, retail chains, cafés, private-label brands and export desks.
+- Trade: wholesale and bulk supply, retail distribution, private label and OEM, export and import enquiries. Samples are available before an order.
+- What is not published: prices, minimum order quantities, certifications and lead times. These are confirmed per order in writing; the site deliberately does not state them.
+- No health claims are made. Makhana is sold as a snack.
+- Contact: through the business enquiry form at https://premjhaa.github.io/makhana-happies/business.html
+
+Pages
+
+- [Home](https://premjhaa.github.io/makhana-happies/index.html): the full range, how the makhana is made, reviews, FAQ, and the shop.
+- [For business](https://premjhaa.github.io/makhana-happies/business.html): export and import enquiries, wholesale and bulk supply, retail distribution, private label and OEM, packaging and case formats, samples, the enquiry process, and the business enquiry form.
+- [Journal](https://premjhaa.github.io/makhana-happies/blog.html): four articles on makhana, roasting, private label and bulk buying.
+- [What makhana is, and what it is not](https://premjhaa.github.io/makhana-happies/blog/what-is-makhana.html): Fox nuts, lotus seeds, gorgon nut: what makhana actually is, how it is grown and popped, how it tastes, and which claims we will not make.
+- [How makhana is roasted, and why the process decides the crunch](https://premjhaa.github.io/makhana-happies/blog/how-makhana-is-roasted.html): Drying, grading, popping, seasoning, cooling and packing: what each stage does to the texture in the bag, and how to taste the difference.
+- [Putting your name on a makhana pack](https://premjhaa.github.io/makhana-happies/blog/makhana-retail-private-label.html): What a private-label makhana project involves: specification, pack, artwork, labelling, sampling and the order to do it in.
+- [Buying makhana in bulk without learning the hard way](https://premjhaa.github.io/makhana-happies/blog/buying-makhana-in-bulk.html): How to write a makhana specification, judge a sample, understand Incoterms and put the order in writing.
+
+Optional
+
+- [Cart](https://premjhaa.github.io/makhana-happies/cart.html): the demo cart, where an order can be reviewed and sent as an enquiry.

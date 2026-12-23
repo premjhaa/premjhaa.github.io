@@ -1,2 +1,4 @@
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://premjhaa.github.io/makhana-happies/sitemap.xml
