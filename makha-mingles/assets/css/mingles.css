@@ -249,3 +249,17 @@ section{position:relative}
   .hero-meta{gap:20px}
   .nav-cta{display:none}
 }
+
+/* inline grid styles must not beat the responsive rules */
+@media (max-width:900px){
+  .steps{grid-template-columns:1fr 1fr!important}
+  .vgrid{grid-template-columns:1fr!important}
+  .split table th{width:46%}
+}
+@media (max-width:620px){
+  .steps{grid-template-columns:1fr!important}
+  .pgrid{grid-template-columns:1fr!important}
+  .form-grid{grid-template-columns:1fr!important}
+  .hero-meta{gap:16px}
+  .ann .wrap{gap:8px;font-size:.7rem}
+}
