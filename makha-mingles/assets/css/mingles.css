@@ -263,3 +263,17 @@ section{position:relative}
   .hero-meta{gap:16px}
   .ann .wrap{gap:8px;font-size:.7rem}
 }
+
+/* narrow screens: keep the header inside the viewport */
+@media (max-width:620px){
+  .nav-in{gap:8px;min-height:64px}
+  .brand{gap:7px;min-width:0}
+  .brand-mark{width:28px;height:28px}
+  .brand-mark svg{width:14px;height:14px}
+  .brand-txt b{font-size:.82rem;letter-spacing:0}
+  .brand-txt span{font-size:.46rem;letter-spacing:.1em;margin-top:2px}
+  .nav-tools{gap:0;margin-left:auto}
+  .tool{width:32px;height:32px}
+  .tool svg{width:17px;height:17px}
+  .burger{width:32px;height:32px}
+}
