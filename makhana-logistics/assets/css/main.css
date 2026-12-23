@@ -503,3 +503,22 @@ input{font:inherit}
   [data-reveal]{opacity:1!important;transform:none!important}
   .hero__media img{transform:none!important}
 }
+
+/* ==========================================================================
+   Type + palette refinement (Makha Mingles brief standard)
+   ========================================================================== */
+:root{
+  --font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-head:"Poppins","Manrope",system-ui,sans-serif;
+  --font-serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --accent:#D6A64F;
+  --accent-soft:rgba(214,166,79,.16);
+}
+h1,h2,h3,h4,.hero__title,.h2,.brand__name,.btn,.faq__q,.testimonial__quote{font-family:var(--font-head);font-weight:600}
+h1,h2,.hero__title,.h2{letter-spacing:-.02em}
+.hero__title{font-weight:600;letter-spacing:-.03em;line-height:1.02}
+.hero__sub{font-size:clamp(1rem,1.15vw,1.125rem);line-height:1.75;max-width:46ch}
+.eyebrow{letter-spacing:.22em}
+.testimonial__quote{font-family:var(--font-serif);font-style:italic;font-weight:500;font-size:clamp(1.4rem,2.1vw,1.9rem);line-height:1.35;letter-spacing:0}
+.hero__media img,.range__card img,.story__img img,.news-card img{filter:saturate(.94) contrast(1.03)}
+.hero__shade{background:linear-gradient(90deg,rgba(6,19,30,.92) 0%,rgba(6,19,30,.62) 48%,rgba(6,19,30,.28) 100%)}
