@@ -27,8 +27,8 @@
 
   function card(p) {
     return '<li class="rcard" data-reveal data-cat="' + p.kind + '" data-id="' + p.id + '">' +
-      '<div class="rcard-media">' + (p.tag ? '<span class="rcard-tag">' + p.tag + '</span>' : '') + pouch(p) + '</div>' +
-      '<h3>' + p.name + '</h3>' +
+      '<div class="rcard-media"><a href="' + p.id + '.html" tabindex="-1" aria-hidden="true">' + (p.tag ? '<span class="rcard-tag">' + p.tag + '</span>' : '') + pouch(p) + '</a></div>' +
+      '<h3><a href="' + p.id + '.html">' + p.name + '</a></h3>' +
       '<p class="note">' + p.note + '</p>' +
       heat(p.heat) +
       '<div class="rcard-foot"><span class="rcard-price">' + money(p.price) + '</span>' +
