@@ -1218,3 +1218,53 @@ section[id]{scroll-margin-top:96px}
 .rm-step p{font-size:.92rem;line-height:1.6;color:var(--ink-2);margin:0}
 .rm-n{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem}
 @media (max-width:620px){.rm-step{grid-template-columns:1fr}}
+
+/* Design system tokens */
+:root{
+  --fs-display:clamp(2.6rem,6.2vw,4.6rem);
+  --fs-h1:clamp(2.1rem,4.4vw,3.2rem);
+  --fs-h2:clamp(1.7rem,3vw,2.4rem);
+  --fs-h3:1.18rem;
+  --fs-body:1.02rem;
+  --fs-small:.9rem;
+  --fs-caption:.78rem;
+  --lh-tight:1.05; --lh-heading:1.18; --lh-body:1.65;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px; --sp-8:64px;
+  --radius-sm:10px; --radius-md:16px; --radius-lg:22px; --radius-pill:999px;
+  --shadow-card:0 24px 60px -46px rgba(23,19,15,.45);
+}
+.pdp{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,56px);align-items:start;margin-top:22px}
+.gallery{display:grid;gap:12px}
+.gal-main{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden}
+.gal-main img{width:100%;height:auto;display:block;aspect-ratio:1/1;object-fit:cover}
+.gal-thumbs{display:flex;gap:10px}
+.gal-thumb{padding:0;border:2px solid transparent;border-radius:var(--radius-sm);overflow:hidden;background:none;cursor:pointer;width:84px;height:84px}
+.gal-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.gal-thumb.is-on{border-color:var(--green)}
+.pdp-title{font-size:var(--fs-h1);line-height:var(--lh-tight);margin:10px 0 0;letter-spacing:-.02em}
+.pdp-note{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink-2);margin-top:10px}
+.pdp-price{display:flex;align-items:center;gap:12px;margin-top:16px}
+.pdp-price b{font-size:1.5rem}
+.sample-flag{font-size:var(--fs-caption);letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#8A3F1B;background:rgba(216,106,53,.14);padding:3px 8px;border-radius:var(--radius-pill)}
+.pdp-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pdp-desc{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--ink-2);margin-top:18px}
+.pdp-heat{display:flex;align-items:center;gap:6px;margin-top:14px;font-size:var(--fs-caption);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.pdp-heat i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.pdp-heat i.on{background:var(--chilli)}
+.pdp-facts{list-style:none;padding:16px 0 0;margin:18px 0 0;border-top:1px solid var(--line);display:grid;gap:8px;font-size:var(--fs-small)}
+.pdp-facts li{display:flex;justify-content:space-between;gap:16px;color:var(--ink-2)}
+.pdp-facts b{color:var(--ink);font-weight:600}
+.spec-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(20px,3vw,40px);margin-top:24px;align-items:start}
+.spec-table,.nutri-table{width:100%;border-collapse:collapse;font-size:var(--fs-small)}
+.spec-table th,.spec-table td{border-bottom:1px solid var(--line-2,var(--line));padding:12px 10px;text-align:left;vertical-align:top}
+.spec-table th{width:42%;color:var(--ink-3);font-weight:600;font-size:var(--fs-caption);letter-spacing:.06em;text-transform:uppercase}
+.nutri-table caption{text-align:left;font-size:var(--fs-caption);color:var(--ink-3);padding-bottom:10px}
+.nutri-table th,.nutri-table td{border-bottom:1px solid var(--line-2,var(--line));padding:10px;text-align:left}
+.nutri-table thead th{font-size:var(--fs-caption);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.awaiting{display:inline-block;font-size:var(--fs-caption);font-weight:600;color:#8A3F1B;background:rgba(216,106,53,.12);border-radius:var(--radius-pill);padding:2px 8px}
+.awaiting-note{font-size:var(--fs-caption);color:var(--ink-3);margin-top:10px}
+.pdp-related{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pdp-related a{display:grid;gap:8px;text-decoration:none;color:var(--ink);font-size:var(--fs-small);font-weight:600}
+.pdp-related img{border-radius:var(--radius-md);width:100%;height:auto}
+@media (max-width:980px){.pdp,.spec-wrap{grid-template-columns:1fr}.pdp-related{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.pdp-related{grid-template-columns:1fr}}
