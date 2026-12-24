@@ -116,7 +116,8 @@
 
   function setChips(list) {
     chips.innerHTML = '';
-    var max = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth < 420) ? 4 : 99;
+    var w = (typeof window !== 'undefined' && window.innerWidth) || 1024;
+    var max = w < 360 ? 3 : (w < 420 ? 4 : 99);
     (list || []).slice(0, max).forEach(function (q) {
       var c = el('button', 'mkb-chip', { type: 'button' });
       c.textContent = q;
@@ -135,6 +136,8 @@
     text = (text || '').trim();
     if (!text) return;
     input.value = '';
+    chips.style.display = 'none';
+    chips.setAttribute('aria-hidden', 'true');
     bubble(text, 'you');
     if (!bot) { bubble('The answer index is still loading. One moment.', 'bot'); return; }
     var a = bot.answer(text);
