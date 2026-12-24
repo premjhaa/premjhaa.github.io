@@ -1,6 +1,6 @@
-# Makhana Co.
+# Makha Mingles
 
-> Makhana Co. roasts makhana (fox nuts) in small batches in India and sells it two ways: direct to people in retail packs, and to businesses in wholesale, private-label and export quantities. Four flavours: Peri Peri, Himalayan Salt, Cheese and Tangy Tomato, plus a four-pack box, a sample box and a 1 kg food-service pack.
+> Makha Mingles roasts makhana (fox nuts) in small batches in India and sells it two ways: direct to people in retail packs, and to businesses in wholesale, private-label and export quantities. Four flavours: Peri Peri, Himalayan Salt, Cheese and Tangy Tomato, plus a four-pack box, a sample box and a 1 kg food-service pack.
 
 Key facts
 
@@ -17,7 +17,7 @@ Pages
 
 - [Home](https://premjhaa.github.io/makhana-happies/index.html): the full range, how the makhana is made, reviews, FAQ, and the shop.
 - [For business](https://premjhaa.github.io/makhana-happies/business.html): export and import enquiries, wholesale and bulk supply, retail distribution, private label and OEM, packaging and case formats, samples, the enquiry process, and the business enquiry form.
-- [Journal](https://premjhaa.github.io/makhana-happies/blog.html): four articles on makhana, roasting, private label and bulk buying.
+- [Blogs](https://premjhaa.github.io/makhana-happies/blog.html): four articles on makhana, roasting, private label and bulk buying.
 - [What makhana is, and what it is not](https://premjhaa.github.io/makhana-happies/blog/what-is-makhana.html): Fox nuts, lotus seeds, gorgon nut: what makhana actually is, how it is grown and popped, how it tastes, and which claims we will not make.
 - [How makhana is roasted, and why the process decides the crunch](https://premjhaa.github.io/makhana-happies/blog/how-makhana-is-roasted.html): Drying, grading, popping, seasoning, cooling and packing: what each stage does to the texture in the bag, and how to taste the difference.
 - [Putting your name on a makhana pack](https://premjhaa.github.io/makhana-happies/blog/makhana-retail-private-label.html): What a private-label makhana project involves: specification, pack, artwork, labelling, sampling and the order to do it in.
