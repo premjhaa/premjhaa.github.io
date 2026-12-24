@@ -6,16 +6,11 @@
   var P = window.MK_PRODUCTS || [];
   var money = function (n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); };
 
-  function pouch(p) {
-    var puffs = '<i></i><i></i><i></i>';
-    return '<div class="pack" style="--tint:' + p.tint + '">' +
-      '<div class="pouch" aria-hidden="true">' +
-        '<span class="pouch-brand">MAKHANA CO.</span>' +
-        '<span class="pouch-sub">FOX NUT SNACKS</span>' +
-        '<span class="pouch-window"><span class="pouch-puffs">' + puffs + '</span>' +
-          '<span class="pouch-flavour">' + p.name + '</span></span>' +
-        '<span class="pouch-foot">' + p.pack + '</span>' +
-      '</div></div>';
+  function photo(p) {
+    var alt = String(p.name).replace(/"/g, '');
+    return '<img class="rcard-img" src="' + p.img + '" alt="' + alt +
+      '" width="400" height="400" loading="lazy" decoding="async"' +
+      ' style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;display:block">';
   }
 
   function heat(n) {
@@ -27,7 +22,7 @@
 
   function card(p) {
     return '<li class="rcard" data-reveal data-cat="' + p.kind + '" data-id="' + p.id + '">' +
-      '<div class="rcard-media"><a href="' + p.id + '.html" tabindex="-1" aria-hidden="true">' + (p.tag ? '<span class="rcard-tag">' + p.tag + '</span>' : '') + pouch(p) + '</a></div>' +
+      '<div class="rcard-media"><a href="' + p.id + '.html" tabindex="-1" aria-hidden="true">' + (p.tag ? '<span class="rcard-tag">' + p.tag + '</span>' : '') + photo(p) + '</a></div>' +
       '<h3><a href="' + p.id + '.html">' + p.name + '</a></h3>' +
       '<p class="note">' + p.note + '</p>' +
       heat(p.heat) +

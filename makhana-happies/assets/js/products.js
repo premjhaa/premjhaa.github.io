@@ -19,7 +19,7 @@ window.MK_PRODUCTS = [
     best: 'Cold drinks, long evenings.',
     price: 149,
     heat: 3,
-    img: 'assets/img/pack-1.jpg'
+    img: 'assets/img/mk-marble.jpg'
   },
   {
     id: 'himalayan-salt',
@@ -32,7 +32,7 @@ window.MK_PRODUCTS = [
     best: 'Tea, desk drawers, travel bags.',
     price: 129,
     heat: 0,
-    img: 'assets/img/pack-2.jpg'
+    img: 'assets/img/mk-linen.jpg'
   },
   {
     id: 'cheese',
@@ -45,7 +45,7 @@ window.MK_PRODUCTS = [
     best: 'Film nights, everyone.',
     price: 149,
     heat: 0,
-    img: 'assets/img/pack-3.jpg'
+    img: 'assets/img/mk-slate.jpg'
   },
   {
     id: 'tangy-tomato',
@@ -58,7 +58,7 @@ window.MK_PRODUCTS = [
     best: 'Sandwiches, road trips.',
     price: 149,
     heat: 1,
-    img: 'assets/img/pack-4.jpg'
+    img: 'assets/img/mk-chilli.jpg'
   },
   {
     id: 'variety-box',
@@ -71,7 +71,7 @@ window.MK_PRODUCTS = [
     best: '',
     price: 499,
     heat: null,
-    img: 'assets/img/pack-1.jpg'
+    img: 'assets/img/mk-set.jpg'
   },
   {
     id: 'sample-box',
@@ -84,7 +84,7 @@ window.MK_PRODUCTS = [
     best: '',
     price: 99,
     heat: null,
-    img: 'assets/img/pack-2.jpg'
+    img: 'assets/img/mk-macro.jpg'
   },
   {
     id: 'bulk-1kg',
@@ -97,6 +97,6 @@ window.MK_PRODUCTS = [
     best: '',
     price: 899,
     heat: null,
-    img: 'assets/img/pack-3.jpg'
+    img: 'assets/img/process-1.jpg'
   },
 ];
