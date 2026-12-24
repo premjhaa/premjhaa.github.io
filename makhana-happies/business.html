@@ -112,18 +112,6 @@ body.enq-lock{overflow:hidden}
   </div>
 </section>
 
-
-<section class="sec" id="routes" style="padding-top:0">
-  <div class="wrap">
-    <div class="biz-grid" style="margin-top:0">
-      <article class="biz-card"><span class="biz-kicker">Export &amp; import</span><h3>Buying from outside India</h3><p>Exports of Indian food products, bulk international supply, import and sourcing enquiries, distributor partnerships, and the full process from enquiry to after-sales.</p><a class="biz-more" href="export.html">Export and import &rarr;</a></article>
-      <article class="biz-card"><span class="biz-kicker">Wholesale &amp; distribution</span><h3>Buying inside India</h3><p>Retailers, wholesalers, distributors, supermarkets, hospitality and institutions. Case formats, samples and territory, quoted for your volume.</p><a class="biz-more" href="wholesale.html">Wholesale and distribution &rarr;</a></article>
-      <article class="biz-card"><span class="biz-kicker">Reference</span><h3>Grades, sorts and forms</h3><p>Sutta-count size grades, hand-picked versus machine-sorted, and the five product forms a buyer can order.</p><a class="biz-more" href="varieties.html">Grades and forms &rarr;</a></article>
-      <article class="biz-card"><span class="biz-kicker">Reference</span><h3>Quality and documents</h3><p>The documents a trade buyer asks for, each with its current state, and what is shared with a quotation.</p><a class="biz-more" href="quality.html">Quality and documents &rarr;</a></article>
-    </div>
-  </div>
-</section>
-
 <section class="sec" id="supply">
   <div class="wrap">
     <p class="eyebrow"><span class="dot"></span>What we supply</p>
@@ -223,55 +211,6 @@ body.enq-lock{overflow:hidden}
   </div>
 </section>
 
-
-<section class="sec" id="reviews-shots">
-  <div class="wrap">
-    <p class="eyebrow"><span class="dot"></span>From customers</p>
-    <h2 class="sec-title"><span>What people send us.</span></h2>
-    <p class="lede" style="max-width:62ch">Messages and posts from people who bought a pack. These three are placeholders in the demo, labelled as samples, so the layout is visible before real screenshots are added.</p>
-    <div class="rev-shots">
-      <article class="rev-shot">
-        <img src="assets/img/review-sample-1.jpg" alt="Sample review screenshot placeholder 1" width="720" height="900" loading="lazy" data-zoom>
-        <div class="rev-shot-body"><span class="rev-sample">Sample</span><b>&ldquo;Gone in two days.&rdquo;</b><p>Replace with a real screenshot of the message.</p><div class="rev-shot-meta"><span>WhatsApp</span><span>&middot;</span><span>December 2026</span></div></div>
-      </article>
-      <article class="rev-shot">
-        <img src="assets/img/review-sample-2.jpg" alt="Sample review screenshot placeholder 2" width="720" height="900" loading="lazy" data-zoom>
-        <div class="rev-shot-body"><span class="rev-sample">Sample</span><b>&ldquo;The peri peri one is dangerous.&rdquo;</b><p>Replace with a real screenshot of the message.</p><div class="rev-shot-meta"><span>Instagram</span><span>&middot;</span><span>December 2026</span></div></div>
-      </article>
-      <article class="rev-shot">
-        <img src="assets/img/review-sample-3.jpg" alt="Sample review screenshot placeholder 3" width="720" height="900" loading="lazy" data-zoom>
-        <div class="rev-shot-body"><span class="rev-sample">Sample</span><b>&ldquo;Ordered a box for the office.&rdquo;</b><p>Replace with a real screenshot of the message.</p><div class="rev-shot-meta"><span>Google</span><span>&middot;</span><span>December 2026</span></div></div>
-      </article>
-    </div>
-    <p style="margin-top:16px;font-size:.85rem;color:var(--ink-3)">Before uploading a chat screenshot, blur or crop phone numbers, contact names and profile photos. Once it is on the page, anyone can see it.</p>
-  </div>
-</section>
-<div id="mm-lightbox" hidden><img alt=""></div>
-<script>
-(function () {
-  var box = document.getElementById('mm-lightbox');
-  if (!box) return;
-  var img = box.querySelector('img');
-  document.addEventListener('click', function (e) {
-    var z = e.target.closest('[data-zoom]');
-    if (z) { img.src = z.currentSrc || z.src; img.alt = z.alt; box.hidden = false; document.body.style.overflow = 'hidden'; return; }
-    if (e.target === box || e.target === img) { box.hidden = true; document.body.style.overflow = ''; }
-  });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { box.hidden = true; document.body.style.overflow = ''; } });
-})();
-</script>
-
-<section class="sec rev" id="mm-reviews-section" hidden>
-  <div class="wrap">
-    <p class="eyebrow"><span class="dot"></span>Google reviews</p>
-    <h2 class="sec-title"><span>What buyers say</span><span>on Google.</span></h2>
-    <div id="mm-reviews" hidden></div>
-    <p style="margin-top:18px;font-size:.85rem;color:var(--ink-3)">Reviews are read from our Google Business Profile. Every one links to Google so you can check it there.</p>
-  </div>
-</section>
-<script>window.MM_GOOGLE = { placeId: '', apiKey: '' };</script>
-<script src="assets/js/reviews.js" defer></script>
-
 <section class="sec" id="enquiry">
   <div class="wrap">
     <p class="eyebrow"><span class="dot"></span>Business enquiry</p>
@@ -283,70 +222,45 @@ body.enq-lock{overflow:hidden}
         <p class="biz-note">We do not publish MOQs, prices or certifications here. Ask, and you get a written answer for your order.</p>
         <p style="margin-top:14px">New to buying makhana? The journal covers <a href="blog/buying-makhana-in-bulk.html">how to buy in bulk</a> and <a href="blog/makhana-retail-private-label.html">what a private-label project involves</a> before you send the form.</p>
       </div>
-      <form class="biz-form" id="biz-form" data-multistep novalidate>
-        <div class="steps-bar">
-          <span class="steps-count" data-step-count>Step 1 of 4</span>
-          <span style="font-size:.8rem;color:var(--ink-3)">Takes about two minutes</span>
+      <form class="biz-form" id="biz-form" novalidate>
+        <h3>Business enquiry</h3>
+        <p class="sub">Fields marked with an asterisk are needed to reply properly.</p>
+        <div class="row">
+          <label>Company *<input name="company" type="text" autocomplete="organization" placeholder="Company or trading name"><span class="err" data-err="company"></span></label>
+          <label>Contact name *<input name="name" type="text" autocomplete="name" placeholder="Who should we reply to"><span class="err" data-err="name"></span></label>
         </div>
-        <div class="steps-track" data-progress><i></i></div>
-
-        <fieldset data-step>
-          <legend class="sr-only">Your details</legend>
-          <h3>Your details</h3>
-          <p class="sub">Who we reply to, and where.</p>
-          <div class="form-row2">
-            <label>Contact name *<input name="name" type="text" autocomplete="name" placeholder="Who should we reply to"><span class="err" data-err></span></label>
-            <label>Business email *<input name="email" type="email" autocomplete="email" placeholder="name@company.com"><span class="err" data-err></span></label>
-          </div>
-          <label>Phone<span class="phone-row"><select data-dial aria-label="Dialling code"></select><input name="phone" type="tel" autocomplete="tel" placeholder="Number, without the country code"></span><span class="err" data-err></span></label>
-        </fieldset>
-
-        <fieldset data-step hidden>
-          <legend class="sr-only">Your business</legend>
-          <h3>Your business</h3>
-          <p class="sub">Where you are and where it ships to.</p>
-          <label>Company *<input name="company" type="text" autocomplete="organization" placeholder="Company or trading name"><span class="err" data-err></span></label>
-          <div class="form-row2">
-            <label>Country *<select data-country name="country" autocomplete="country-name"></select><span class="err" data-err></span></label>
-            <label>Destination port<input name="port" type="text" placeholder="For export enquiries"><span class="err" data-err></span></label>
-          </div>
-        </fieldset>
-
-        <fieldset data-step hidden>
-          <legend class="sr-only">Your requirement</legend>
-          <h3>Your requirement</h3>
-          <p class="sub">Rough numbers are fine; we will ask the rest.</p>
-          <div class="form-row2">
-            <label>Estimated volume *<input name="volume" type="text" placeholder="Cases, kilos or containers"><span class="err" data-err></span></label>
-            <label>Pack format *
-              <select name="format">
-                <option value="">Choose one</option>
-                <option>Retail pouch</option>
-                <option>Share pack</option>
-                <option>Food-service bulk</option>
-                <option>Private label</option>
-                <option>Not sure yet</option>
-              </select><span class="err" data-err></span></label>
-          </div>
-          <label>What are you buying for? *<textarea name="message" placeholder="Distribution, private label, export, gifting: whatever is true. Add flavour, labelling or timing notes here."></textarea><span class="err" data-err></span></label>
-        </fieldset>
-
-        <fieldset data-step hidden>
-          <legend class="sr-only">Review and send</legend>
-          <h3>Review and send</h3>
-          <p class="sub">One last look, then it goes to the business inbox.</p>
-          <ul class="step-summary" id="step-summary" style="list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px;font-size:.92rem;color:var(--ink-2)"></ul>
-          <label style="display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:.86rem;color:var(--ink-2);font-weight:400">
-            <input type="checkbox" name="agree" value="1" style="width:auto;margin-top:3px">
-            <span>I am happy to be contacted about this enquiry. *</span>
-          </label><span class="err" data-err></span>
-        </fieldset>
-
-        <div class="step-actions">
-          <button class="btn" type="button" data-back hidden>Back</button>
-          <button class="btn btn--yellow" type="button" data-next>Next</button>
-          <button class="btn btn--yellow" type="submit" data-submit hidden>Send enquiry</button>
+        <div class="row">
+          <label>Business email *<input name="email" type="email" autocomplete="email" placeholder="name@company.com"><span class="err" data-err="email"></span></label>
+          <label>Phone<input name="phone" type="tel" autocomplete="tel" placeholder="Optional"><span class="err" data-err="phone"></span></label>
         </div>
+        <div class="row">
+          <label>Country *<input name="country" type="text" autocomplete="country-name" placeholder="Where it ships to"><span class="err" data-err="country"></span></label>
+          <label>Destination port<input name="port" type="text" placeholder="For export enquiries"><span class="err" data-err="port"></span></label>
+        </div>
+        <div class="row">
+          <label>Estimated volume *<input name="volume" type="text" placeholder="Cases, kilos or containers"><span class="err" data-err="volume"></span></label>
+          <label>Pack format *
+            <select name="format">
+              <option value="">Choose one</option>
+              <option>Retail pouch</option>
+              <option>Share pack</option>
+              <option>Food-service bulk</option>
+              <option>Private label</option>
+              <option>Not sure yet</option>
+            </select>
+            <span class="err" data-err="format"></span>
+          </label>
+        </div>
+        <label>What are you buying for? *
+          <textarea name="message" placeholder="Distribution, private label, export, gifting: whatever is true. Add flavour, labelling or timing notes here."></textarea>
+          <span class="err" data-err="message"></span>
+        </label>
+        <label style="display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:.86rem;color:var(--ink-2);font-weight:400">
+          <input type="checkbox" name="agree" style="width:auto;margin-top:3px">
+          <span>I am happy to be contacted about this enquiry. *</span>
+        </label>
+        <span class="err" data-err="agree"></span>
+        <button class="btn btn--yellow" type="submit">Send enquiry</button>
       </form>
       <div class="biz-form ok" id="biz-ok" hidden tabindex="-1" style="grid-column:2">
         <h3 style="color:#fff">Enquiry ready to send.</h3>
