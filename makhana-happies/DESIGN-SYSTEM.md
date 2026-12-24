@@ -40,7 +40,15 @@ Breakpoints: 980px (two columns collapse to one), 620px (mobile refinements). No
 
 `--sp-1` 4 · `--sp-2` 8 · `--sp-3` 12 · `--sp-4` 16 · `--sp-5` 24 · `--sp-6` 32 · `--sp-7` 48 · `--sp-8` 64.
 
-Section padding uses `clamp(48px, 6vw, 96px)` vertically; card padding is 24–26px; grid gaps are 16–18px.
+Three rhythm tokens sit on top of the scale:
+
+| Token | Value | Use |
+|---|---|---|
+| `--sec-y` | `clamp(28px, 3.4vw, 48px)` | Every `.sec` section, top and bottom |
+| `--sec-y-tight` | `clamp(18px, 2.6vw, 32px)` | The lead section under a page header or breadcrumb |
+| `--card-pad` | `clamp(16px, 2.2vw, 24px)` | Panels such as the specification and nutrition cards |
+
+Rules: two adjacent sections sit 56–96px apart, one `--sec-y` each side. A section heading carries `--sp-4` above and below, so eyebrow, title and intro paragraph are evenly spaced. On the product page, blocks stack on `--sp-2`/`--sp-3` (label to value, heat, notes), `--sp-4` (title, price, buttons) and `--sp-5` (paragraph, facts list, tables). Table cells use `--sp-3`, and the last row of a table drops its rule so the panel closes cleanly. Grid gaps are 16–18px; panel gaps are `--sp-4`–`--sp-6`.
 
 ## Colour
 
