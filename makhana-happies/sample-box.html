@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=3">
+<link rel="stylesheet" href="assets/css/style.css?v=6">
 <style>
 section[id]{scroll-margin-top:96px}
 body.enq-lock{overflow:hidden}
@@ -95,7 +95,7 @@ body.enq-lock{overflow:hidden}
   <div class="wrap">
     <p class="post-crumb"><a href="index.html#range">Shop</a> <span>/</span> <a href="index.html#range">Sample makhana</a> <span>/</span> <span>Sample Box</span></p>
     <div class="pdp">
-      <div class="gallery"><div class="gal-main"><img id="gal-main" src="assets/img/pack-2.jpg" alt="Sample Box" width="900" height="900"></div><div class="gal-thumbs" role="group" aria-label="Product images"><button type="button" class="gal-thumb is-on" data-gal="assets/img/pack-2.jpg" aria-label="View image 1"><img src="assets/img/pack-2.jpg" alt="" loading="lazy" width="900" height="900"></button><button type="button" class="gal-thumb" data-gal="assets/img/eat-2.jpg" aria-label="View image 2"><img src="assets/img/eat-2.jpg" alt="" loading="lazy" width="900" height="700"></button><button type="button" class="gal-thumb" data-gal="assets/img/grain.jpg" aria-label="View image 3"><img src="assets/img/grain.jpg" alt="" loading="lazy" width="1000" height="900"></button></div></div>
+      <div class="gallery" data-gallery><div class="gal-track" tabindex="0" role="group" aria-label="Product images"><figure class="gal-slide"><img src="assets/img/pack-2.jpg" alt="Sample Box" loading="eager" width="900" height="900"></figure><figure class="gal-slide"><img src="assets/img/eat-2.jpg" alt="Sample Box, image 2" loading="lazy" width="900" height="700"></figure><figure class="gal-slide"><img src="assets/img/grain.jpg" alt="Sample Box, image 3" loading="lazy" width="1000" height="900"></figure></div><button type="button" class="gal-nav gal-prev" data-dir="-1" aria-label="Previous image">&#8249;</button><button type="button" class="gal-nav gal-next" data-dir="1" aria-label="Next image">&#8250;</button><div class="gal-dots" role="tablist" aria-label="Choose image"><button type="button" class="gal-dot is-on" data-go="0" aria-label="Image 1" aria-current="true"></button><button type="button" class="gal-dot" data-go="1" aria-label="Image 2"></button><button type="button" class="gal-dot" data-go="2" aria-label="Image 3"></button></div><div class="gal-thumbs" role="group" aria-label="Product images"><button type="button" class="gal-thumb is-on" data-go="0" aria-label="Show image 1"><img src="assets/img/pack-2.jpg" alt="" loading="lazy" width="900" height="900"></button><button type="button" class="gal-thumb" data-go="1" aria-label="Show image 2"><img src="assets/img/eat-2.jpg" alt="" loading="lazy" width="900" height="700"></button><button type="button" class="gal-thumb" data-go="2" aria-label="Show image 3"><img src="assets/img/grain.jpg" alt="" loading="lazy" width="1000" height="900"></button></div></div>
       <div class="pdp-buy">
         <p class="eyebrow"><span class="dot"></span>Sample makhana</p>
         <h1 class="pdp-title">Sample Box</h1>
@@ -137,10 +137,50 @@ body.enq-lock{overflow:hidden}
 <section class="sec" id="more">
   <div class="wrap">
     <p class="eyebrow"><span class="dot"></span>Also in the range</p>
-    <ul class="pdp-related"><li><a href="peri-peri.html"><img src="assets/img/pack-1.jpg" alt="Peri Peri" loading="lazy" width="900" height="900"><span>Peri Peri</span></a></li><li><a href="himalayan-salt.html"><img src="assets/img/pack-2.jpg" alt="Himalayan Salt" loading="lazy" width="900" height="900"><span>Himalayan Salt</span></a></li><li><a href="cheese.html"><img src="assets/img/pack-3.jpg" alt="Cheese" loading="lazy" width="900" height="900"><span>Cheese</span></a></li></ul>
+    <ul class="pdp-related"><li class="rel-card"><a href="peri-peri.html"><span class="rel-media"><img src="assets/img/pack-1.jpg" alt="Peri Peri" loading="lazy" width="900" height="900"></span><span class="rel-name">Peri Peri</span><span class="rel-price">₹149</span></a></li><li class="rel-card"><a href="himalayan-salt.html"><span class="rel-media"><img src="assets/img/pack-2.jpg" alt="Himalayan Salt" loading="lazy" width="900" height="900"></span><span class="rel-name">Himalayan Salt</span><span class="rel-price">₹129</span></a></li><li class="rel-card"><a href="cheese.html"><span class="rel-media"><img src="assets/img/pack-3.jpg" alt="Cheese" loading="lazy" width="900" height="900"></span><span class="rel-name">Cheese</span><span class="rel-price">₹149</span></a></li></ul>
   </div>
 </section>
-</main>
+</main><script>
+(function () {
+  document.querySelectorAll('[data-gallery]').forEach(function (g) {
+    var track = g.querySelector('.gal-track');
+    var slides = [].slice.call(g.querySelectorAll('.gal-slide'));
+    var dots = [].slice.call(g.querySelectorAll('.gal-dot'));
+    var thumbs = [].slice.call(g.querySelectorAll('.gal-thumb'));
+    if (!track || !slides.length) return;
+    function step() { return track.clientWidth + 12; }
+    function active() {
+      return Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / step())));
+    }
+    function paint() {
+      var i = active();
+      dots.forEach(function (d, n) {
+        d.classList.toggle('is-on', n === i);
+        if (n === i) { d.setAttribute('aria-current', 'true'); } else { d.removeAttribute('aria-current'); }
+      });
+      thumbs.forEach(function (t, n) { t.classList.toggle('is-on', n === i); });
+    }
+    function go(i) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: i * step(), behavior: 'smooth' });
+    }
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-go]');
+      if (b) { go(parseInt(b.getAttribute('data-go'), 10)); return; }
+      var n = e.target.closest('[data-dir]');
+      if (n) { go(active() + parseInt(n.getAttribute('data-dir'), 10)); }
+    });
+    track.addEventListener('scroll', function () { window.requestAnimationFrame(paint); }, { passive: true });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(active() + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(active() - 1); }
+    });
+    window.addEventListener('resize', paint);
+    paint();
+  });
+})();
+</script>
+
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
   <div class="drawer-head"><h2 id="cart-title">Your cart</h2><button class="drawer-close" type="button" data-close aria-label="Close cart">&times;</button></div>
