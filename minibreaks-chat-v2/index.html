@@ -25,7 +25,13 @@
   .lede { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 640px; }
   .note { margin: 18px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
   .note a { color: var(--pink); }
-  @media (max-width: 480px) { h1 { font-size: 22px; } main.wrap { padding-top: 20px; } }
+  @media (max-width: 480px) {
+    h1 { font-size: 21px; margin-bottom: 2px; }
+    .wrap { padding: 0 12px; }
+    main.wrap { padding-top: 14px; padding-bottom: 30px; }
+    .lede { display: none; }
+    .note { display: none; }
+  }
 </style>
 </head>
 <body>
