@@ -149,7 +149,9 @@
   .mkb-root.mkb-inline .mkb-panel { height: calc(100vh - 150px); min-height: 320px; }
 }
 @media (max-width: 360px) {
-  .mkb-root.mkb-inline .mkb-panel { height: calc(100vh - 130px); min-height: 300px; }
+  .mkb-root.mkb-inline .mkb-panel { height: calc(100vh - 96px); min-height: 300px; }
+  .mkb-head p { display: none; }
+  .mkb-foot { display: none; }
   .mkb-head { padding: 12px 10px 10px 12px; }
   .mkb-head h2 { font-size: 14px; }
   .mkb-msg .mkb-bubble { font-size: 13px; padding: 9px 10px; }
