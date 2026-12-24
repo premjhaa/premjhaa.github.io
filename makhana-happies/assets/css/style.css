@@ -1386,3 +1386,16 @@ html,body{max-width:100%;overflow-x:hidden}
   .spec-main,.spec-side{padding:var(--sp-4)}
   .spec-table th,.spec-table td{padding:var(--sp-3) var(--sp-2)}
 }
+
+
+/* --- policies: footer block, page meta, draft notice ---------------------- */
+.foot-policies{display:flex;flex-wrap:wrap;gap:18px clamp(24px,5vw,64px);margin-top:30px;padding-top:22px;border-top:1px solid rgba(255,255,255,.12)}
+.foot-policies h3{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:0 0 10px;font-weight:600}
+.foot-policies ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.9rem}
+.foot-policies a{color:rgba(255,255,255,.8)}
+.foot-policies a:hover{color:var(--yellow,#F2C14E)}
+.policy-meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin:26px 0 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:.84rem;color:var(--ink-3)}
+.policy-meta b{color:var(--ink-2);font-weight:600;margin-right:6px;text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
+.policy-draft{max-width:70ch;margin:18px auto 0;padding:14px 18px;background:var(--surface);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;font-size:.94rem;color:var(--ink-2)}
+.policy-draft + .post-body{margin-top:24px}
+@media (max-width:620px){.foot-policies{gap:16px}.foot-policies ul{gap:6px 16px;font-size:.86rem}.policy-meta{gap:8px 18px;font-size:.8rem}}
