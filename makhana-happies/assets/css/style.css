@@ -1283,3 +1283,13 @@ html,body{max-width:100%;overflow-x:hidden}
   .hero-flavours h3{font-size:.95rem}
   .hero-flavours p{font-size:.8rem}
 }
+
+/* 621–980: the flavour panel goes two-up so it never leaves an empty half */
+@media (min-width:621px) and (max-width:980px){
+  .hero-flavours ul{grid-template-columns:1fr 1fr;display:grid;gap:8px}
+  .hero-flavours li{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"dot text" "heat heat";row-gap:6px;align-items:start}
+  .hero-flavours .hf-dot{grid-area:dot}
+  .hero-flavours li>div{grid-area:text}
+  .hero-flavours .hf-heat{grid-area:heat;justify-self:start}
+  .hero-flavours{padding:20px}
+}
