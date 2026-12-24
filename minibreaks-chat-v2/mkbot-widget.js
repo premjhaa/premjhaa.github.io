@@ -116,7 +116,8 @@
 
   function setChips(list) {
     chips.innerHTML = '';
-    (list || []).forEach(function (q) {
+    var max = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth < 420) ? 4 : 99;
+    (list || []).slice(0, max).forEach(function (q) {
       var c = el('button', 'mkb-chip', { type: 'button' });
       c.textContent = q;
       c.addEventListener('click', function () { ask(q); });
