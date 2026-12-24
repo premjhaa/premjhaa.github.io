@@ -1,6 +1,6 @@
 /* Makhana Co. — the one product list.
  *
- * GENERATED from mk_products.py. Edit the list there and rebuild: the home page
+ * GENERATED from data/products.json. Edit the list there and rebuild: the home page
  * range, the filter chips, the search, the cart and the Product structured data
  * all follow from it.
  *
