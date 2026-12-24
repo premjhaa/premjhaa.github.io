@@ -110,7 +110,9 @@
     }
     row.appendChild(b);
     log.appendChild(row);
-    log.scrollTop = log.scrollHeight;
+    var toBottom = function () { log.scrollTop = log.scrollHeight; };
+    toBottom();
+    if (typeof requestAnimationFrame === 'function') { requestAnimationFrame(toBottom); setTimeout(toBottom, 120); }
     return row;
   }
 
