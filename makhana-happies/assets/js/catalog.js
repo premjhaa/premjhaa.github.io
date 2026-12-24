@@ -10,7 +10,7 @@
     var alt = String(p.name).replace(/"/g, '');
     return '<img class="rcard-img" src="' + p.img + '" alt="' + alt +
       '" width="400" height="400" loading="lazy" decoding="async"' +
-      ' style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;display:block">';
+      ' style="width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:14px;display:block">';
   }
 
   function heat(n) {
