@@ -580,7 +580,7 @@ body.is-slow .pcard-inner{transition:box-shadow .3s var(--ease)}
 .band-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .band-card{
   background:#FFFDF7;border-radius:18px;padding:12px 12px 14px;
-  display:grid;grid-template-columns:74px 1fr;gap:10px;align-items:center;
+  display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:stretch;
   box-shadow:0 20px 34px -26px rgba(0,0,0,.8);
   transition:transform .3s var(--ease),box-shadow .3s var(--ease);
 }
@@ -785,7 +785,7 @@ body.is-slow .pcard-inner{transition:box-shadow .3s var(--ease)}
   .hero-flavours{grid-template-columns:1fr 1fr;gap:10px;padding-top:14px;margin-top:8px}
   .hero-band{padding:20px 0;border-radius:var(--r-lg)}
   .band-cards{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;padding:0 var(--pad) 6px;-webkit-overflow-scrolling:touch}
-  .band-card{flex:0 0 78%;scroll-snap-align:start;grid-template-columns:64px 1fr}
+  .band-card{flex:0 0 84%;scroll-snap-align:start;grid-template-columns:84px 1fr}
   .band-card .pack{width:64px}
   .range,.why,.made,.taste,.bundles,.eat,.reviews,.faq,.contact-band,.sub{padding-top:40px}
   .rgrid{grid-template-columns:1fr 1fr;gap:10px}
@@ -824,8 +824,11 @@ body.is-slow .pcard-inner{transition:box-shadow .3s var(--ease)}
 .hero-shot::before{content:"";position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(23,19,15,.12)}
 .hero-shot::after{content:"";position:absolute;inset:-34px;border-radius:50%;border:1px dashed rgba(23,19,15,.10)}
 
-.band-card .shot{width:74px;height:74px;border-radius:14px;flex:none}
-.band-card{grid-template-columns:74px 1fr}
+.band-card .shot{width:92px;height:92px;border-radius:14px;flex:none;align-self:center}
+.band-card{grid-template-columns:92px 1fr}
+.band-card>div{display:flex;flex-direction:column;min-width:0}
+.band-card .price{margin-top:auto}
+.band-card .btn{margin-top:6px}
 .rcard-media .shot{width:100%;aspect-ratio:1/1;border-radius:14px}
 .rcard-media{background:transparent;padding:0}
 .rcard-media .rcard-tag{z-index:3}
