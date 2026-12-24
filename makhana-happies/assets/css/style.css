@@ -1293,3 +1293,12 @@ html,body{max-width:100%;overflow-x:hidden}
   .hero-flavours .hf-heat{grid-area:heat;justify-self:start}
   .hero-flavours{padding:20px}
 }
+
+/* 621–980 override: two equal columns that actually fit their text */
+@media (min-width:621px) and (max-width:980px){
+  .hero-flavours ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hero-flavours li{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:none;row-gap:6px;align-items:start}
+  .hero-flavours .hf-dot{grid-area:auto}
+  .hero-flavours li>div{grid-area:auto;min-width:0}
+  .hero-flavours .hf-heat{grid-area:auto;grid-column:2;justify-self:start}
+}
