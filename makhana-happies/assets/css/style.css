@@ -1268,3 +1268,18 @@ section[id]{scroll-margin-top:96px}
 .pdp-related img{border-radius:var(--radius-md);width:100%;height:auto}
 @media (max-width:980px){.pdp,.spec-wrap{grid-template-columns:1fr}.pdp-related{grid-template-columns:1fr 1fr}}
 @media (max-width:620px){.pdp-related{grid-template-columns:1fr}}
+
+/* Mobile overflow and flavour panel balance */
+html,body{max-width:100%;overflow-x:hidden}
+@media (max-width:980px){
+  .hero-flavours li{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+  .hero-flavours li div{min-width:0}
+}
+@media (max-width:620px){
+  .hero-sub,.hero-copy,.hero-grid{max-width:100%}
+  .hero-flavours{padding:18px 16px 14px}
+  .hero-flavours li{grid-template-columns:auto minmax(0,1fr);row-gap:6px}
+  .hero-flavours .hf-heat{grid-column:2;justify-self:start}
+  .hero-flavours h3{font-size:.95rem}
+  .hero-flavours p{font-size:.8rem}
+}
