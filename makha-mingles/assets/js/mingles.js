@@ -150,7 +150,7 @@
     box.setAttribute('role', 'status');
     var h = document.createElement('h2'); h.className = 'h3'; h.textContent = 'Your enquiry is ready to send';
     var note = document.createElement('p'); note.className = 'small'; note.style.marginTop = '8px';
-    note.textContent = 'This form is not connected to an inbox yet, so nothing has been sent. Copy the enquiry below and send it to us directly.';
+    note.textContent = 'We could not send this from your browser, so nothing has been sent. Copy the enquiry below and send it to us directly.';
     var ta = document.createElement('textarea');
     ta.value = enquiryText(p); ta.rows = 13; ta.setAttribute('aria-label', 'Your enquiry');
     ta.style.cssText = 'width:100%;margin-top:14px;padding:12px;font:inherit;border:1px solid #d8d2c4;border-radius:10px;background:#fff';
