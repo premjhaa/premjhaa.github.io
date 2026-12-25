@@ -5,7 +5,8 @@
 (function () {
   'use strict';
   var CART = 'mm_enquiry_v1', USER = 'mm_user_v1';
-  var MM_ENDPOINT = '';   /* e.g. 'https://script.google.com/macros/s/AKfy.../exec' */
+  var MM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbykwhsQ6F6dWj_Jmk1_qJm0573_OjH9XzB46MvD-6jMEyRJjwZYJnKckJ2kJn-ajt-A/exec';
+  var MM_SECRET = 'mm-enq-7f3k9';   /* shared token the endpoint checks; public in page source by design */
   var money = function (n) { return n > 0 ? '\u20B9' + Number(n).toLocaleString('en-IN') : 'Quoted per enquiry'; };
   function read(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -136,7 +137,7 @@
   function enquiryText(p) {
     var lines = ['New Makha Mingles enquiry', ''];
     Object.keys(p).forEach(function (k) {
-      if (k === 'sent_at' || k === 'page') return;
+      if (k === 'sent_at' || k === 'page' || k === 'secret') return;
       var label = k.charAt(0).toUpperCase() + k.slice(1);
       lines.push(label + ': ' + p[k]);
     });
@@ -172,6 +173,7 @@
     }
     var d = new FormData(f), p = {};
     d.forEach(function (v, k) { if (k !== 'website') p[k] = String(v).trim(); });
+    p.secret = MM_SECRET;
     if (p.website) return; /* honeypot */
     p.page = location.pathname.split('/').pop() || 'index.html';
     p.sent_at = new Date().toISOString();
