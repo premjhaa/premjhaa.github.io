@@ -27,8 +27,7 @@
     <nav class="nav-links" id="navlinks" aria-label="Primary"><a href="index.html">Home</a><a href="products.html">Products</a><a href="global-trade.html">Global Trade</a><a href="wholesale.html">Wholesale</a><a href="private-label.html">Private Label</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
     <div class="nav-tools">
       <button class="tool" type="button" id="search-toggle" aria-label="Search products" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.5 4.5"/></svg></button>
-      <button class="tool" type="button" id="acct-open" aria-label="Account" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.5"/><path d="M5 20c0-3.5 3.1-5.8 7-5.8s7 2.3 7 5.8"/></svg></button>
-      <button class="tool" type="button" id="cart-open" aria-label="Cart, 0 items" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.1 11.2a1 1 0 0 1-1 .8H8.1a1 1 0 0 1-1-.8z"/><path d="M9.2 8V6.6a2.8 2.8 0 0 1 5.6 0V8"/></svg><span class="count">0</span></button>
+      <button class="tool" type="button" id="cart-open" aria-label="Enquiry list, 0 items" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.1 11.2a1 1 0 0 1-1 .8H8.1a1 1 0 0 1-1-.8z"/><path d="M9.2 8V6.6a2.8 2.8 0 0 1 5.6 0V8"/></svg><span class="count">0</span></button>
       <a class="btn btn--sm nav-cta" href="contact.html">Business enquiry</a>
       <button class="burger" type="button" id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
@@ -44,17 +43,17 @@
 <main id="main">
 <section class="sec sec--tight">
   <div class="wrap">
-    <span class="eyebrow">Cart</span>
-    <h1 class="h1" style="margin-top:14px;font-size:clamp(2rem,3.6vw,3rem)">Your cart</h1>
+    <span class="eyebrow">Enquiry list</span>
+    <h1 class="h1" style="margin-top:14px;font-size:clamp(2rem,3.6vw,3rem)">Your enquiry list</h1>
     <p class="lede" style="margin-top:14px">Quantities here are indicative. Trade pricing, case formats and delivery are confirmed on the quotation.</p>
     <div class="split" style="align-items:start;margin-top:30px">
       <div>
         <div id="cart-page-items" style="display:grid;gap:12px"></div>
         <div id="checkout-wrap" style="margin-top:24px">
           <h2 class="h3">Enquiry details</h2>
-          <p class="small" style="margin-top:6px">This sends your cart as a business enquiry rather than an order.</p>
+          <p class="small" style="margin-top:6px">This sends the list as a business enquiry rather than an order.</p>
           <div style="margin-top:16px">
-            <form id="cart-form" class="form-card" novalidate>
+            <form id="cart-form" class="form-card" novalidate><input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
               <div class="form-grid">
                 <div class="field"><label for="c-name">Your name</label><input id="c-name" name="name" type="text" required minlength="2"></div>
                 <div class="field"><label for="c-company">Company</label><input id="c-company" name="company" type="text"></div>
@@ -62,22 +61,18 @@
                 <div class="field"><label for="c-country">Country</label><input id="c-country" name="country" type="text"></div>
                 <div class="field full"><label for="c-message">Anything else?</label><textarea id="c-message" name="message" placeholder="Destination, timeline, packaging requirements"></textarea></div>
               </div>
-              <p class="err" data-error hidden>Your cart is empty, so there is nothing to send yet.</p>
+              <p class="err" data-error hidden>Your enquiry list is empty, so there is nothing to send yet.</p>
               <div style="margin-top:16px"><button class="btn" type="submit">Send as enquiry</button></div>
             </form>
           </div>
         </div>
-        <div class="form-card" id="cart-done" hidden>
-          <h2 class="h3">Enquiry noted</h2>
-          <p class="lede" style="font-size:.95rem;margin-top:8px">This demo site recorded the enquiry in your browser only. The live site will send it to the business inbox.</p>
-          <div style="margin-top:16px"><a class="btn" href="products.html">Back to products</a></div>
-        </div>
+        
       </div>
       <aside class="form-card">
         <h2 class="h3">Summary</h2>
         <div class="total" style="margin-top:14px"><span>Items</span><b id="cart-count-page">0</b></div>
-        <div class="total" style="margin-top:8px"><span>Indicative subtotal</span><b id="cart-total-page">&#8377;0</b></div>
-        <p class="small" style="margin-top:12px">Trade prices are quoted per order, so the subtotal here is indicative only.</p>
+        
+        <p class="small" style="margin-top:12px">Prices are quoted on the enquiry, so nothing is charged here.</p>
         <div style="margin-top:16px"><a class="btn btn--line btn--block" href="products.html">Add more products</a></div>
       </aside>
     </div>
@@ -119,44 +114,16 @@
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
-  <div class="drawer-head"><h2 id="cart-title">Your cart</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></div>
+  <div class="drawer-head"><h2 id="cart-title">Your enquiry list</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></div>
   <div class="drawer-body" id="cart-items"></div>
   <div class="drawer-foot">
-    <div class="total"><span>Subtotal</span><b id="cart-sub">&#8377;0</b></div>
-    <p class="small">Demo cart. Trade quantities and terms are quoted per order.</p>
-    <a class="btn btn--block" href="cart.html">Review cart</a>
+    <div class="total"><span>Products</span><b id="cart-sub">0</b></div>
+    <p class="small">Quantities are indicative. Prices and terms are quoted on the enquiry.</p>
+    <a class="btn btn--block" href="cart.html">Review enquiry list</a>
     <button class="link" type="button" data-close>Keep browsing</button>
   </div>
 </aside>
-<div class="modal" id="acct-modal" role="dialog" aria-modal="true" aria-labelledby="acct-title" hidden>
-  <div class="modal-card">
-    <button class="x" type="button" data-close aria-label="Close">&times;</button>
-    <h2 id="acct-title">Your account</h2>
-    <p class="small">Keep your details on this device for faster enquiries.</p>
-    <div class="tabs" role="tablist">
-      <button class="on" type="button" data-tab="signin" role="tab" aria-selected="true">Sign in</button>
-      <button type="button" data-tab="create" role="tab" aria-selected="false">Create account</button>
-    </div>
-    <form class="stack" data-form="signin">
-      <label>Email<input type="email" name="email" required autocomplete="email"></label>
-      <label>Password<input type="password" name="password" required minlength="8"></label>
-      <p class="err" data-error hidden></p>
-      <button class="btn btn--block" type="submit">Sign in</button>
-      <p class="small">Demo site: sign-in is front-end only.</p>
-    </form>
-    <form class="stack" data-form="create" hidden>
-      <label>Name<input type="text" name="name" required minlength="2"></label>
-      <label>Email<input type="email" name="email" required></label>
-      <label>Password<input type="password" name="password" required minlength="8"></label>
-      <p class="err" data-error hidden></p>
-      <button class="btn btn--block" type="submit">Create account</button>
-    </form>
-    <div class="signed" hidden>
-      <p class="small">Signed in as <b data-user></b></p>
-      <button class="btn btn--line" type="button" data-signout>Sign out</button>
-    </div>
-  </div>
-</div>
+
 
 <script src="assets/js/mingles.js"></script>
 </body>

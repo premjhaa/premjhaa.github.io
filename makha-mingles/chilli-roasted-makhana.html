@@ -27,8 +27,7 @@
     <nav class="nav-links" id="navlinks" aria-label="Primary"><a href="index.html">Home</a><a href="products.html" aria-current="page">Products</a><a href="global-trade.html">Global Trade</a><a href="wholesale.html">Wholesale</a><a href="private-label.html">Private Label</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
     <div class="nav-tools">
       <button class="tool" type="button" id="search-toggle" aria-label="Search products" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.5 4.5"/></svg></button>
-      <button class="tool" type="button" id="acct-open" aria-label="Account" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.5"/><path d="M5 20c0-3.5 3.1-5.8 7-5.8s7 2.3 7 5.8"/></svg></button>
-      <button class="tool" type="button" id="cart-open" aria-label="Cart, 0 items" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.1 11.2a1 1 0 0 1-1 .8H8.1a1 1 0 0 1-1-.8z"/><path d="M9.2 8V6.6a2.8 2.8 0 0 1 5.6 0V8"/></svg><span class="count">0</span></button>
+      <button class="tool" type="button" id="cart-open" aria-label="Enquiry list, 0 items" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.1 11.2a1 1 0 0 1-1 .8H8.1a1 1 0 0 1-1-.8z"/><path d="M9.2 8V6.6a2.8 2.8 0 0 1 5.6 0V8"/></svg><span class="count">0</span></button>
       <a class="btn btn--sm nav-cta" href="contact.html">Business enquiry</a>
       <button class="burger" type="button" id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
@@ -54,7 +53,7 @@
         <p class="lede" style="margin-top:12px">Supplied for retail shelves and for bulk buyers. The exact grade, seasoning and pack format for your order are set out on a specification sheet before anything is produced.</p>
         <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
           <a class="btn" href="contact.html?enquiry=wholesale">Request a quotation</a>
-          <button class="btn btn--line" type="button" data-add data-id="chilli-roasted-makhana" data-name="Chilli Roasted Makhana" data-price="0" data-img="assets/img/prod-chilli.jpg">Add to cart</button>
+          <button class="btn btn--line" type="button" data-add data-id="chilli-roasted-makhana" data-name="Chilli Roasted Makhana" data-price="0" data-img="assets/img/prod-chilli.jpg">Add to enquiry</button>
         </div>
         <p class="small" style="margin-top:14px">Specification sheet, packaging options and labelling requirements are shared with the quotation.</p>
       </div>
@@ -137,44 +136,16 @@
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
-  <div class="drawer-head"><h2 id="cart-title">Your cart</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></div>
+  <div class="drawer-head"><h2 id="cart-title">Your enquiry list</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></div>
   <div class="drawer-body" id="cart-items"></div>
   <div class="drawer-foot">
-    <div class="total"><span>Subtotal</span><b id="cart-sub">&#8377;0</b></div>
-    <p class="small">Demo cart. Trade quantities and terms are quoted per order.</p>
-    <a class="btn btn--block" href="cart.html">Review cart</a>
+    <div class="total"><span>Products</span><b id="cart-sub">0</b></div>
+    <p class="small">Quantities are indicative. Prices and terms are quoted on the enquiry.</p>
+    <a class="btn btn--block" href="cart.html">Review enquiry list</a>
     <button class="link" type="button" data-close>Keep browsing</button>
   </div>
 </aside>
-<div class="modal" id="acct-modal" role="dialog" aria-modal="true" aria-labelledby="acct-title" hidden>
-  <div class="modal-card">
-    <button class="x" type="button" data-close aria-label="Close">&times;</button>
-    <h2 id="acct-title">Your account</h2>
-    <p class="small">Keep your details on this device for faster enquiries.</p>
-    <div class="tabs" role="tablist">
-      <button class="on" type="button" data-tab="signin" role="tab" aria-selected="true">Sign in</button>
-      <button type="button" data-tab="create" role="tab" aria-selected="false">Create account</button>
-    </div>
-    <form class="stack" data-form="signin">
-      <label>Email<input type="email" name="email" required autocomplete="email"></label>
-      <label>Password<input type="password" name="password" required minlength="8"></label>
-      <p class="err" data-error hidden></p>
-      <button class="btn btn--block" type="submit">Sign in</button>
-      <p class="small">Demo site: sign-in is front-end only.</p>
-    </form>
-    <form class="stack" data-form="create" hidden>
-      <label>Name<input type="text" name="name" required minlength="2"></label>
-      <label>Email<input type="email" name="email" required></label>
-      <label>Password<input type="password" name="password" required minlength="8"></label>
-      <p class="err" data-error hidden></p>
-      <button class="btn btn--block" type="submit">Create account</button>
-    </form>
-    <div class="signed" hidden>
-      <p class="small">Signed in as <b data-user></b></p>
-      <button class="btn btn--line" type="button" data-signout>Sign out</button>
-    </div>
-  </div>
-</div>
+
 
 <script src="assets/js/mingles.js"></script>
 </body>
