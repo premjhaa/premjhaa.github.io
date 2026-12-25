@@ -1,8 +1,12 @@
-/* Makha Mingles — site behaviour: cart, account, filters, forms. Front-end only. */
+/* Makha Mingles — site behaviour: enquiry list, filters, forms.
+   Set MM_ENDPOINT below to the form backend (a Google Apps Script web app URL)
+   to make the enquiry forms send. Until it is set, the forms compose the
+   enquiry and offer it to copy, and say plainly that nothing was sent. */
 (function () {
   'use strict';
-  var CART = 'mm_cart_v1', USER = 'mm_user_v1';
-  var money = function (n) { return n > 0 ? '\u20B9' + Number(n).toLocaleString('en-IN') : 'Quoted per order'; };
+  var CART = 'mm_enquiry_v1', USER = 'mm_user_v1';
+  var MM_ENDPOINT = '';   /* e.g. 'https://script.google.com/macros/s/AKfy.../exec' */
+  var money = function (n) { return n > 0 ? '\u20B9' + Number(n).toLocaleString('en-IN') : 'Quoted per enquiry'; };
   function read(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
@@ -28,7 +32,7 @@
   function badges() {
     document.querySelectorAll('.tool .count').forEach(function (e) { e.textContent = count(); });
     var b = document.getElementById('cart-open');
-    if (b) b.setAttribute('aria-label', 'Cart, ' + count() + (count() === 1 ? ' item' : ' items'));
+    if (b) b.setAttribute('aria-label', 'Enquiry list, ' + count() + (count() === 1 ? ' item' : ' items'));
   }
   function save() { write(CART, cart); badges(); render(); page(); }
   function add(item) {
@@ -50,8 +54,8 @@
         '<div class="qty"><button type="button" data-dec aria-label="One fewer">&minus;</button>' +
         '<span>' + i.qty + '</span><button type="button" data-inc aria-label="One more">+</button></div></div>' +
         '<button class="x" type="button" data-remove aria-label="Remove">&times;</button></div>';
-    }).join('') : '<p class="small">Your cart is empty. Add a product to start an enquiry.</p>';
-    var s = document.getElementById('cart-sub'); if (s) s.textContent = money(total());
+    }).join('') : '<p class="small">Your enquiry list is empty. Add a product to start an enquiry.</p>';
+    var s = document.getElementById('cart-sub'); if (s) s.textContent = count();
   }
   function page() {
     var host = document.getElementById('cart-page-items');
@@ -62,67 +66,21 @@
         '<div class="qty"><button type="button" data-dec aria-label="One fewer">&minus;</button>' +
         '<span>' + i.qty + '</span><button type="button" data-inc aria-label="One more">+</button></div></div>' +
         '<button class="x" type="button" data-remove aria-label="Remove">&times;</button></div>';
-    }).join('') : '<p class="small">Your cart is empty. <a class="link" href="products.html">Browse products</a></p>';
+    }).join('') : '<p class="small">Your enquiry list is empty. <a class="link" href="products.html">Browse products</a></p>';
     var c = document.getElementById('cart-count-page'); if (c) c.textContent = count();
     var t = document.getElementById('cart-total-page'); if (t) t.textContent = money(total());
   }
 
   /* ------------------------------------------------------------ overlays */
-  var drawer = document.getElementById('cart-drawer'), scrim = document.getElementById('scrim'),
-      modal = document.getElementById('acct-modal');
+  var drawer = document.getElementById('cart-drawer'), scrim = document.getElementById('scrim');
   function openCart() { if (!drawer) return; drawer.hidden = false; scrim.hidden = false; document.body.style.overflow = 'hidden'; }
   function closeAll() {
     if (drawer) drawer.hidden = true;
-    if (modal) modal.hidden = true;
     if (scrim) scrim.hidden = true;
     document.body.style.overflow = '';
   }
 
-  /* ------------------------------------------------------------- account */
-  var user = read(USER, null);
-  function paintUser() {
-    var u = document.querySelector('[data-user]'); if (u && user) u.textContent = user.name;
-    var signed = document.querySelector('.signed'), tabs = document.querySelector('.tabs');
-    if (signed) signed.hidden = !user;
-    if (tabs) tabs.hidden = !!user;
-    document.querySelectorAll('.stack[data-form]').forEach(function (f) { f.hidden = !!user; });
-  }
-  function openAcct() {
-    if (!modal) return;
-    modal.hidden = false; scrim.hidden = false; document.body.style.overflow = 'hidden';
-    paintUser();
-    var i = modal.querySelector('input'); if (i && !user) i.focus();
-  }
-  if (modal) {
-    modal.querySelectorAll('[data-tab]').forEach(function (t) {
-      t.addEventListener('click', function () {
-        var name = t.getAttribute('data-tab');
-        modal.querySelectorAll('[data-tab]').forEach(function (x) {
-          var on = x === t; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        modal.querySelectorAll('.stack[data-form]').forEach(function (f) { f.hidden = f.getAttribute('data-form') !== name; });
-      });
-    });
-    modal.querySelectorAll('.stack[data-form]').forEach(function (f) {
-      f.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var err = f.querySelector('[data-error]'), d = new FormData(f);
-        var em = (d.get('email') || '').trim(), pw = d.get('password') || '';
-        var fail = function (m) { if (err) { err.textContent = m; err.hidden = false; } };
-        if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) return fail('That email address does not look right.');
-        if (pw.length < 8) return fail('Use at least 8 characters for the password.');
-        if (f.getAttribute('data-form') === 'create') {
-          var nm = (d.get('name') || '').trim();
-          if (nm.length < 2) return fail('Tell us what to call you.');
-          user = { name: nm, email: em };
-        } else { user = { name: em.split('@')[0], email: em }; }
-        write(USER, user); if (err) err.hidden = true; paintUser();
-      });
-    });
-    modal.querySelectorAll('[data-signout]').forEach(function (b) {
-      b.addEventListener('click', function () { user = null; write(USER, null); paintUser(); });
-    });
-  }
+  /* No accounts: an enquiry does not need a login, and a fake one would be a lie. */
 
   /* --------------------------------------------------------------- click */
   document.addEventListener('click', function (e) {
@@ -136,7 +94,6 @@
       return;
     }
     if (e.target.closest('#cart-open')) { openCart(); return; }
-    if (e.target.closest('#acct-open')) { openAcct(); return; }
     if (e.target.closest('[data-close]') || e.target === scrim) { closeAll(); return; }
     var line = e.target.closest('[data-line]');
     if (line) {
@@ -176,22 +133,68 @@
   if (qs && search) { search.value = qs; apply(); }
 
   /* --------------------------------------------------------------- forms */
-  document.querySelectorAll('form[data-enquiry]').forEach(function (f) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var err = f.querySelector('[data-error]');
-      if (!f.checkValidity()) {
-        if (err) { err.textContent = 'Please complete the required fields so we can reply.'; err.hidden = false; }
-        f.reportValidity(); return;
-      }
-      var ok = document.createElement('div');
-      ok.className = 'form-ok';
-      ok.setAttribute('role', 'status');
-      ok.textContent = f.getAttribute('data-enquiry') === 'newsletter'
-        ? 'Thank you. You are on the list.'
-        : 'Thank you. Your enquiry has been noted and we will reply within two business days.';
-      f.replaceWith(ok);
+  function enquiryText(p) {
+    var lines = ['New Makha Mingles enquiry', ''];
+    Object.keys(p).forEach(function (k) {
+      if (k === 'sent_at' || k === 'page') return;
+      var label = k.charAt(0).toUpperCase() + k.slice(1);
+      lines.push(label + ': ' + p[k]);
     });
+    lines.push('', 'From page: ' + p.page);
+    return lines.join('\n');
+  }
+  function showComposed(f, p) {
+    var box = document.createElement('div');
+    box.className = 'form-card';
+    box.setAttribute('role', 'status');
+    var h = document.createElement('h2'); h.className = 'h3'; h.textContent = 'Your enquiry is ready to send';
+    var note = document.createElement('p'); note.className = 'small'; note.style.marginTop = '8px';
+    note.textContent = 'This form is not connected to an inbox yet, so nothing has been sent. Copy the enquiry below and send it to us directly.';
+    var ta = document.createElement('textarea');
+    ta.value = enquiryText(p); ta.rows = 13; ta.setAttribute('aria-label', 'Your enquiry');
+    ta.style.cssText = 'width:100%;margin-top:14px;padding:12px;font:inherit;border:1px solid #d8d2c4;border-radius:10px;background:#fff';
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'btn'; btn.style.marginTop = '12px'; btn.textContent = 'Copy enquiry';
+    btn.addEventListener('click', function () {
+      var done = function () { btn.textContent = 'Copied'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); });
+      } else { ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+    });
+    box.appendChild(h); box.appendChild(note); box.appendChild(ta); box.appendChild(btn);
+    f.replaceWith(box);
+  }
+  function sendEnquiry(f, items) {
+    var err = f.querySelector('[data-error]');
+    if (!f.checkValidity()) {
+      if (err) { err.textContent = 'Please complete the required fields so we can reply.'; err.hidden = false; }
+      f.reportValidity(); return;
+    }
+    var d = new FormData(f), p = {};
+    d.forEach(function (v, k) { if (k !== 'website') p[k] = String(v).trim(); });
+    if (p.website) return; /* honeypot */
+    p.page = location.pathname.split('/').pop() || 'index.html';
+    p.sent_at = new Date().toISOString();
+    if (items) p.items = items;
+    if (!MM_ENDPOINT) { showComposed(f, p); return; }
+    var btn = f.querySelector('button[type="submit"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+    fetch(MM_ENDPOINT, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(p)
+    }).then(function () {
+      var ok = document.createElement('div');
+      ok.className = 'form-ok'; ok.setAttribute('role', 'status');
+      ok.textContent = 'Thank you. Your enquiry has been sent and we will reply by email.';
+      f.replaceWith(ok);
+    }, function () {
+      if (btn) { btn.disabled = false; btn.textContent = 'Send enquiry'; }
+      showComposed(f, p);
+    });
+  }
+  document.querySelectorAll('form[data-enquiry]').forEach(function (f) {
+    f.addEventListener('submit', function (e) { e.preventDefault(); sendEnquiry(f, null); });
   });
 
   /* contact page presets */
@@ -215,16 +218,13 @@
     });
   }
 
-  /* cart page enquiry form */
+  /* enquiry list page */
   var cf = document.getElementById('cart-form');
   if (cf) cf.addEventListener('submit', function (e) {
     e.preventDefault();
     var err = cf.querySelector('[data-error]');
     if (!cart.length) { if (err) err.hidden = false; return; }
-    if (!cf.checkValidity()) { cf.reportValidity(); return; }
-    document.getElementById('checkout-wrap').hidden = true;
-    document.getElementById('cart-done').hidden = false;
-    cart = []; write(CART, cart); badges();
+    sendEnquiry(cf, cart.map(function (i) { return i.name + ' x' + i.qty; }).join('; '));
   });
 
 
@@ -245,5 +245,5 @@
   window.addEventListener('load', function () { setTimeout(sweep, 300); });
   window.addEventListener('scroll', function () { requestAnimationFrame(sweep); }, { passive: true });
 
-  badges(); render(); page(); paintUser();
+  badges(); render(); page();
 })();
