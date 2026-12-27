@@ -163,7 +163,7 @@
     }
     function findCity(q) { return findCities(q)[0] || null; }
     function findHotel(q, citySlug) {
-      var n = norm(q), best = null, bestLen = 0;
+      var n = norm(q), best = null, bestScore = 0;
       var cityWords = {};
       cities.forEach(function (c) { c.name.toLowerCase().split(/\s+/).forEach(function (w) { cityWords[w] = 1; }); });
       ['pune','gurgaon','delhi','mumbai','goa','agra','indore','manesar','gurugram'].forEach(function (w) { cityWords[w] = 1; });
@@ -175,14 +175,20 @@
         var words = name.split(' ');
         var distinctive = words.filter(function (w) { return w.length > 2 && !cityWords[w] && STOP.indexOf(w) === -1 && w !== 'hotel'; });
         if (!distinctive.length) continue;
-        var hit = false;
-        if (n.indexOf(name) !== -1) hit = true;
+        var score = 0;
+        if (n.indexOf(name) !== -1) score = 1000 + name.length;
         else {
-          var got = distinctive.filter(function (w) { return n.indexOf(w) !== -1; }).length;
-          if (got >= 2 && got / distinctive.length >= 0.5) hit = true;
-          else if (distinctive.length === 1 && got === 1 && distinctive[0].length >= 5) hit = true;
+          var got = 0, brand = 0;
+          distinctive.forEach(function (w) {
+            if (n.indexOf(w) === -1) return;
+            got++;
+            if (w.length >= 8) brand = 1;
+          });
+          if (got >= 2 && got / distinctive.length >= 0.5) score = 100 * (got / distinctive.length) + got * 5;
+          else if (distinctive.length === 1 && got === 1 && distinctive[0].length >= 5) score = 50 + distinctive[0].length;
+          else if (got === 1 && brand) score = 40 + distinctive.join(' ').length / 100;
         }
-        if (hit && distinctive.join(' ').length > bestLen) { best = h; bestLen = distinctive.join(' ').length; }
+        if (score > bestScore) { best = h; bestScore = score; }
       }
       return best;
     }
@@ -399,6 +405,17 @@
           { intent: 'city', source: city.name + ' hotels', url: city.url });
       }
 
+      /* a hotel named outright beats a bare landmark; a landmark-only question does not */
+      var hotelNamed = false;
+      if (hotel) {
+        var hn = norm(hotel.name).replace(/\b(day stay room only at|hourly stay at|at)\b/g, ' ').replace(/\s+/g, ' ').trim();
+        hotelNamed = n.indexOf(hn) !== -1 || hn.split(' ').some(function (w) { return w.length >= 8 && n.indexOf(w) !== -1; });
+      }
+      if (hotel && hotelNamed) {
+        return A(hotelSummary(hotel) + ' Day-stay access: ' + (hotel.dayWindow || '4, 6 or 8-hour blocks') + '.',
+          { intent: 'hotel', source: hotel.name, url: hotel.url });
+      }
+
       if (landmark && /\b(hotel|stay|room|property|propert|book)/.test(n)) {
         var before = n.split(LANDMARK)[0].replace(/[^a-z\s-]/g, ' ').replace(/\s+/g, ' ').trim();
         var words = before.split(' ').filter(function (w) { return w && STOP.indexOf(w) === -1 && ['in', 'at', 'near', 'around', 'close', 'to', 'have', 'do', 'you', 'any', 'hotel', 'hotels', 'stay', 'stays', 'room', 'rooms', 'property'].indexOf(w) === -1; });
@@ -409,6 +426,11 @@
         }
         return A('Which city? I look hotels up by city, not by a landmark on its own. The cities with day-stay hotels are ' + stockedNames.join(', ') + '.',
           { intent: 'noplace', source: 'Hourly stays', url: 'https://minibreaks.in/hourly-stays/' });
+      }
+
+      if (hotel) {
+        return A(hotelSummary(hotel) + ' Day-stay access: ' + (hotel.dayWindow || '4, 6 or 8-hour blocks') + '.',
+          { intent: 'hotel', source: hotel.name, url: hotel.url });
       }
 
       var m2 = n.match(/\b(?:in|at|near)\s+([a-z][a-z\s-]{2,20})$/);
