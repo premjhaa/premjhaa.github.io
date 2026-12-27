@@ -137,25 +137,39 @@
     cities.forEach(function (c) { cityBySlug[c.slug.toLowerCase()] = c; });
 
     var CITY_ALIAS = { 'delhi': 'new-delhi', 'new delhi': 'new-delhi', 'gurugram': 'gurgaon', 'bengaluru': 'bangalore' };
-    function findCity(q) {
+    /* Every city the question names, in the order it names them. A named city is a hard
+       filter on retrieval, never a ranking hint. */
+    function findCities(q) {
       var n = ' ' + norm(q) + ' ';
+      var hits = [];
+      function push(c, at) {
+        if (!c) return;
+        for (var k = 0; k < hits.length; k++) if (hits[k].c.slug === c.slug) return;
+        hits.push({ c: c, at: at });
+      }
       for (var alias in CITY_ALIAS) {
-        if (n.indexOf(' ' + alias + ' ') !== -1 && cityBySlug[CITY_ALIAS[alias]]) return cityBySlug[CITY_ALIAS[alias]];
+        var at = n.indexOf(' ' + alias + ' ');
+        if (at !== -1) push(cityBySlug[CITY_ALIAS[alias]], at);
       }
       for (var i = 0; i < cities.length; i++) {
         var c = cities[i];
-        if (n.indexOf(' ' + c.slug.toLowerCase().replace(/-/g, ' ') + ' ') !== -1) return c;
-        if (n.indexOf(' ' + c.name.toLowerCase() + ' ') !== -1) return c;
+        var a = n.indexOf(' ' + c.slug.toLowerCase().replace(/-/g, ' ') + ' ');
+        var b = n.indexOf(' ' + c.name.toLowerCase() + ' ');
+        if (a !== -1) push(c, a);
+        else if (b !== -1) push(c, b);
       }
-      return null;
+      hits.sort(function (x, y) { return x.at - y.at; });
+      return hits.map(function (h) { return h.c; });
     }
-    function findHotel(q) {
+    function findCity(q) { return findCities(q)[0] || null; }
+    function findHotel(q, citySlug) {
       var n = norm(q), best = null, bestLen = 0;
       var cityWords = {};
       cities.forEach(function (c) { c.name.toLowerCase().split(/\s+/).forEach(function (w) { cityWords[w] = 1; }); });
       ['pune','gurgaon','delhi','mumbai','goa','agra','indore','manesar','gurugram'].forEach(function (w) { cityWords[w] = 1; });
       for (var i = 0; i < hotels.length; i++) {
         var h = hotels[i];
+        if (citySlug && (h.cities || []).indexOf(citySlug) === -1) continue;
         var name = norm(h.name).replace(/\b(day stay room only at|hourly stay at|at)\b/g, ' ').replace(/\s+/g, ' ').trim();
         if (name.length < 5) continue;
         var words = name.split(' ');
@@ -220,8 +234,9 @@
 
     function answer(q) {
       var n = norm(q), qt = tokens(q);
-      var city = findCity(q);
-      var hotel = findHotel(q);
+      var cityList = findCities(q);
+      var city = cityList[0] || null;
+      var hotel = findHotel(q, city ? city.slug : '');
       var MONTHS = 'january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec';
       var dateish = new RegExp('\\b(today|tomorrow|tonight|day after|this weekend|next week|next month|' +
         '\\d{1,2}(st|nd|rd|th)?\\s+(' + MONTHS + ')|(' + MONTHS + ')\\s+\\d{1,2}|\\d{1,2}[/-]\\d{1,2})\\b');
@@ -239,7 +254,7 @@
       if (/\bpartner\b/.test(n) || /\bcommission\b/.test(n) || /\bpayout\b/.test(n) ||
         /\b(list|add|onboard|register)\b.*\b(hotel|property|propert)\b/.test(n))
         return refuse('partner', q);
-      if (/\bcancel\b/.test(n) || /\brefund\b/.test(n) || /\bamend/.test(n) || /\breschedul/.test(n))
+      if (/\bcancel/.test(n) || /\brefund/.test(n) || /\bamend/.test(n) || /\breschedul/.test(n))
         return refuse('cancel', q);
       if (/\bidproof\b/.test(n))
         return A('Every guest over 18 needs photo ID at check-in. Accepted: passport, driving licence, voter ID or ration card. A PAN card is not accepted. Without valid ID the hotel can refuse check-in, and that is not refundable.',
@@ -270,10 +285,14 @@
         return A('You pay at the time of booking, through the CC Avenue gateway: credit or debit card, netbanking or wallets. Listed prices include taxes; a convenience fee may be added and is shown before you pay. Your voucher arrives by email or WhatsApp once payment succeeds.',
           { intent: 'pay', source: 'FAQ', url: 'https://minibreaks.in/our-page/faqs' });
 
-      if (/\bcouple\b/.test(n)) {
+      if (/\bcouples?\b/.test(n)) {
         var cf = collections.filter(function (c) { return /couple/i.test(c.name); });
-        return A('Some hotels accept unmarried couples and some don\'t, and a hotel can decline local residents under its own policy. A refusal at check-in is not refundable. These collections list the properties that do accept couples: ' + cf.map(function (c) { return c.name; }).join(', ') + '.',
-          { intent: 'couple', source: cf.length ? cf[0].name : 'Hourly stays', url: cf.length ? cf[0].url : 'https://minibreaks.in/hourly-stays/', chips: CHIPS });
+        var key = city ? city.name.toLowerCase().split(' ').pop() : '';
+        var cfHere = city ? cf.filter(function (c) { return c.name.toLowerCase().indexOf(key) !== -1; }) : cf;
+        var cfTail = cfHere.length ? 'These collections list the properties that do accept couples: ' + cfHere.map(function (c) { return c.name; }).join(', ') + '.' :
+          'There is no couple-friendly collection listed for ' + (city ? city.name : 'that city') + ', so check the hotel page before booking.';
+        return A('Some hotels accept unmarried couples and some don\'t, and a hotel can decline local residents under its own policy. A refusal at check-in is not refundable. ' + cfTail,
+          { intent: 'couple', source: cfHere.length ? cfHere[0].name : 'Hourly stays', url: cfHere.length ? cfHere[0].url : (city ? city.url : 'https://minibreaks.in/hourly-stays/'), chips: CHIPS });
       }
 
       if (/\b(how|process|steps)\b/.test(n) && /\bbook\b/.test(n) || /\bbook\b/.test(n) && /\bwork/.test(n))
@@ -321,16 +340,51 @@
           { intent: 'deals', source: 'Experiences', url: hub });
       }
 
-      if (hotel) return A(hotelSummary(hotel) + ' Day-stay access: ' + (hotel.dayWindow || '4, 6 or 8-hour blocks') + '.',
-        { intent: 'hotel', source: hotel.name, url: hotel.url });
+      if (/\b(wifi|wi-fi|parking|pool|gym|breakfast|airport pickup|pet|smoking)\b/.test(n)) {
+        return A('I don\'t hold amenity details for individual hotels, so I won\'t guess. Each hotel page lists what it includes and what can be added, and the city page lists the hotels that are bookable.',
+          { intent: 'amenity', source: 'Hotel pages', url: city ? city.url : 'https://minibreaks.in/hourly-stays/' });
+      }
 
-      var DOMAIN = /\b(hotels?|rooms?|stays?|dayuse|book|booking|price|prices|couple|hours|checkin|checkout|pay|payment|idproof|spa|dining|bar|voucher|contact|slots?|star|deals?|offers?|experiences?)\b/;
-      if (city && DOMAIN.test(n)) {
-        var hs = topHotels(city, 60);
+      /* ---------- a named city is a hard filter ---------- */
+      var LANDMARK = /\b(railway|station|airport|bus (stand|stop|terminal)|temple|mandir|gurudwara|church|mosque|metro|sector|market|mall|beach|fort|tech ?park|it ?park|cyber ?city|city cent(er|re)|hospital|university|college|stadium|highway|expressway|landmark)\b/;
+      var landmark = LANDMARK.test(n);
+      var byCity = {};
+      cityList.forEach(function (c) {
+        byCity[c.slug] = hotels.filter(function (h) { return (h.cities || []).indexOf(c.slug) !== -1; });
+      });
+      var stocked = cities.filter(function (c) {
+        return hotels.some(function (h) { return (h.cities || []).indexOf(c.slug) !== -1; });
+      });
+      var stockedNames = stocked.map(function (c) { return c.name; });
+      var landmarkNote = ' I can\'t filter by a landmark or area: the city page gives each hotel\'s address, so you can see which are closest.';
+
+      if (cityList.length > 1) {
+        var per = cityList.map(function (c) {
+          var l = byCity[c.slug] || [];
+          if (!l.length) return c.name + ': no day-stay hotels listed';
+          return c.name + ': ' + l.length + ' hotel' + (l.length === 1 ? '' : 's') + ', including ' + l.slice(0, 3).map(function (h) { return h.name; }).join(', ');
+        });
+        return A('Those are different cities, so here is each one. ' + per.join('. ') + '. Each city page lists its hotels with published 4, 6 and 8-hour rates.',
+          { intent: 'city', source: cityList[0].name + ' hotels', url: cityList[0].url });
+      }
+
+      if (city) {
+        var inCity = byCity[city.slug] || [];
+        if (!inCity.length) {
+          return A('I don\'t have any day-stay hotels listed in ' + city.name + ' right now, so I can\'t offer one there. The cities that do have hotels are ' + stockedNames.join(', ') + '.',
+            { intent: 'cityempty', source: city.name, url: city.url });
+        }
+        if (hotel) {
+          return A(hotelSummary(hotel) + ' Day-stay access: ' + (hotel.dayWindow || '4, 6 or 8-hour blocks') + '.',
+            { intent: 'hotel', source: hotel.name, url: hotel.url });
+        }
+        var hs = inCity;
         var sm = n.match(/\b([345])[\s-]?star\b/);
         if (sm) hs = hs.filter(function (h) { return h.stars === parseInt(sm[1], 10); });
-        if (!hs.length) return A(sm ? ('I don\'t have a ' + sm[1] + '-star hotel indexed in ' + city.name + '. The city page shows everything listed there today.') : ('No day-stay hotels are listed for ' + city.name + ' right now.'),
-          { intent: 'cityempty', source: city.name, url: city.url });
+        if (!hs.length) {
+          return A('I don\'t have a ' + sm[1] + '-star hotel indexed in ' + city.name + '. The city page shows everything listed there today.',
+            { intent: 'cityempty', source: city.name, url: city.url });
+        }
         if (/\bprice\b/.test(n)) {
           var dur = /8\s*hour/.test(n) ? 'h8' : /6\s*hour/.test(n) ? 'h6' : 'h4';
           var pool2 = hs.filter(function (h) { return h.prices && h.prices[dur]; }).sort(function (a, b) { return a.prices[dur] - b.prices[dur]; });
@@ -341,20 +395,27 @@
           }
         }
         var names = hs.slice(0, 5).map(function (h) { return h.name; });
-        return A(city.name + ' has ' + hs.length + ' hotels listed for day stays, including ' + names.join(', ') + '. The city page lists all of them with published 4, 6 and 8-hour rates.',
+        return A(city.name + ' has ' + hs.length + ' hotel' + (hs.length === 1 ? '' : 's') + ' listed for day stays, including ' + names.join(', ') + '. The city page lists all of them with published 4, 6 and 8-hour rates.' + (landmark ? landmarkNote : ''),
           { intent: 'city', source: city.name + ' hotels', url: city.url });
+      }
+
+      if (landmark && /\b(hotel|stay|room|property|propert|book)/.test(n)) {
+        var before = n.split(LANDMARK)[0].replace(/[^a-z\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+        var words = before.split(' ').filter(function (w) { return w && STOP.indexOf(w) === -1 && ['in', 'at', 'near', 'around', 'close', 'to', 'have', 'do', 'you', 'any', 'hotel', 'hotels', 'stay', 'stays', 'room', 'rooms', 'property'].indexOf(w) === -1; });
+        var guess = words.slice(-2).join(' ');
+        if (guess && guess.length > 2) {
+          return A('I don\'t have day-stay hotels indexed for ' + guess.replace(/\b\w/g, function (c) { return c.toUpperCase(); }) + '. The cities I hold listings for are ' + stockedNames.join(', ') + '.',
+            { intent: 'noplace', source: 'Hourly stays', url: 'https://minibreaks.in/hourly-stays/' });
+        }
+        return A('Which city? I look hotels up by city, not by a landmark on its own. The cities with day-stay hotels are ' + stockedNames.join(', ') + '.',
+          { intent: 'noplace', source: 'Hourly stays', url: 'https://minibreaks.in/hourly-stays/' });
       }
 
       var m2 = n.match(/\b(?:in|at|near)\s+([a-z][a-z\s-]{2,20})$/);
       if (m2 && /\b(hotel|stay|room|property|propert)/.test(n)) {
         var place = m2[1].trim().replace(/\s+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-        return A('I don\'t have day-stay hotels indexed for ' + place + '. The cities I hold listings for are ' + cities.map(function (c) { return c.name; }).join(', ') + ', and the search on the homepage covers the rest.',
+        return A('I don\'t have day-stay hotels indexed for ' + place + '. The cities I hold listings for are ' + stockedNames.join(', ') + ', and the search on the homepage covers the rest.',
           { intent: 'noplace', source: 'Hourly stays', url: 'https://minibreaks.in/hourly-stays/' });
-      }
-
-      if (/\b(wifi|wi-fi|parking|pool|gym|breakfast|airport pickup|pet|smoking)\b/.test(n)) {
-        return A('I don\'t hold amenity details for individual hotels, so I won\'t guess. Each hotel page lists what it includes and what can be added, and the city page lists the hotels that are bookable.',
-          { intent: 'amenity', source: 'Hotel pages', url: city ? city.url : 'https://minibreaks.in/hourly-stays/' });
       }
 
       var scored = qt.length >= 2 ? bm25(qt) : [];

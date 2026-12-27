@@ -42,6 +42,10 @@ From the site's own pages: which cities have day-stay hotels and how many, hotel
 
 Every answer carries a link to the page it came from.
 
+**A city named in the question is a hard filter.** If the question says Chandigarh, only Chandigarh hotels can come back; a landmark or area word (railway station, airport, temple, sector, market) never pulls in a hotel from another city. When the city is named but has no hotels, the bot says so and lists the cities that do have them, instead of substituting a hotel from somewhere else. Naming two cities returns both. A landmark with no city gets a "which city?" reply.
+
+Fixed 27 Dec 2026: the question "Do you have hotel near Chandigarh railway station" was answered with a New Delhi hotel because the hotel-name matcher ran before the city filter and "railway station" was enough to match "Bloomrooms @ New Delhi Railway Station". Hotel matching is now restricted to the named city. Two smaller fixes in the same pass: the bot's own "Do you take couples?" chip was refused as off-topic (the rule only matched the singular), and "cancellation" was answered with a raw dump of the Terms page instead of the cancellation refusal.
+
 ## What it refuses, by design
 
 - **A price for a specific date.** It holds published rates, not live ones. It quotes a rate only with the date it was checked and a link to the hotel page.
