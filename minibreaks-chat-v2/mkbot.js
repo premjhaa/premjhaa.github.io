@@ -83,6 +83,19 @@
     var meta = index.meta || {};
     var checked = fmtDate(meta.priceChecked || meta.builtAt);
     var hotels = index.hotels || [];
+    /* the site lists a few hotels under two URLs; keep the richer record of each pair */
+    (function () {
+      var seen = {}, merged = [], score = function (x) {
+        return Object.keys(x.prices || {}).length * 10 + (x.address ? 3 : 0) + (x.addons ? 1 : 0) + (x.about ? 1 : 0);
+      };
+      hotels.forEach(function (h) {
+        if (!(h.name || '').trim()) { merged.push(h); return; }
+        var key = norm(h.name).replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim() + '|' + (h.cities || []).join(',');
+        if (seen[key] === undefined) { seen[key] = merged.length; merged.push(h); return; }
+        if (score(h) > score(merged[seen[key]])) merged[seen[key]] = h;
+      });
+      hotels = merged;
+    })();
     var cities = index.cities || [];
     var deals = index.deals || [];
     var chunks = index.chunks || [];
@@ -243,6 +256,11 @@
       var cityList = findCities(q);
       var city = cityList[0] || null;
       var hotel = findHotel(q, city ? city.slug : '');
+      var hotelNamed = false;
+      if (hotel) {
+        var hname = norm(hotel.name).replace(/\b(day stay room only at|hourly stay at|at)\b/g, ' ').replace(/\s+/g, ' ').trim();
+        hotelNamed = n.indexOf(hname) !== -1 || hname.split(' ').some(function (w) { return w.length >= 8 && n.indexOf(w) !== -1; });
+      }
       var MONTHS = 'january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec';
       var dateish = new RegExp('\\b(today|tomorrow|tonight|day after|this weekend|next week|next month|' +
         '\\d{1,2}(st|nd|rd|th)?\\s+(' + MONTHS + ')|(' + MONTHS + ')\\s+\\d{1,2}|\\d{1,2}[/-]\\d{1,2})\\b');
@@ -320,6 +338,11 @@
       if (/\b(which|what|list|how many)\b/.test(n) && /\bcit(y|ies)\b/.test(n) || /\bwhere\b.*\b(operate|live|available|have)\b/.test(n)) {
         return A('Day-stay hotels are listed in ' + cities.length + ' cities: ' + cities.map(function (c) { return c.name; }).join(', ') + '. Each city page lists its hotels with published rates.',
           { intent: 'cities', source: 'City pages', url: 'https://minibreaks.in/hourly-stays/' });
+      }
+
+      if (hotel && hotelNamed) {
+        return A(hotelSummary(hotel) + ' Day-stay access: ' + (hotel.dayWindow || '4, 6 or 8-hour blocks') + '.',
+          { intent: 'hotel', source: hotel.name, url: hotel.url });
       }
 
       if (/\bspa\b/.test(n) || /\bdining\b/.test(n) || /\bbar\b/.test(n) || /\bdayuse\b/.test(n) && /\b(deal|offer|package|experience)/.test(n)) {
@@ -403,17 +426,6 @@
         var names = hs.slice(0, 5).map(function (h) { return h.name; });
         return A(city.name + ' has ' + hs.length + ' hotel' + (hs.length === 1 ? '' : 's') + ' listed for day stays, including ' + names.join(', ') + '. The city page lists all of them with published 4, 6 and 8-hour rates.' + (landmark ? landmarkNote : ''),
           { intent: 'city', source: city.name + ' hotels', url: city.url });
-      }
-
-      /* a hotel named outright beats a bare landmark; a landmark-only question does not */
-      var hotelNamed = false;
-      if (hotel) {
-        var hn = norm(hotel.name).replace(/\b(day stay room only at|hourly stay at|at)\b/g, ' ').replace(/\s+/g, ' ').trim();
-        hotelNamed = n.indexOf(hn) !== -1 || hn.split(' ').some(function (w) { return w.length >= 8 && n.indexOf(w) !== -1; });
-      }
-      if (hotel && hotelNamed) {
-        return A(hotelSummary(hotel) + ' Day-stay access: ' + (hotel.dayWindow || '4, 6 or 8-hour blocks') + '.',
-          { intent: 'hotel', source: hotel.name, url: hotel.url });
       }
 
       if (landmark && /\b(hotel|stay|room|property|propert|book)/.test(n)) {
