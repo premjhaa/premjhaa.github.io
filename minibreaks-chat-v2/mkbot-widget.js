@@ -229,6 +229,10 @@
     // Show the refusal line the guest just read, with the card under it, rather
     // than jumping past it to the bottom of a card that is taller than the log.
     scrollRowToTop(fromRow || row);
+    // bubble() queues its own scroll to the bottom; run again after that so the
+    // guest lands on the refusal line, not on the bottom of a card taller than
+    // the log.
+    setTimeout(function () { scrollRowToTop(fromRow || row); }, 180);
     return row;
   }
 
