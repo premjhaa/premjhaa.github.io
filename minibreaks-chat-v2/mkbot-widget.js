@@ -272,7 +272,7 @@
     // later with one string.
     if (waHref) {
       var or = el('p', 'mkb-handoff-or');
-      or.textContent = 'or leave your number';
+      or.textContent = 'or leave your details';
       card.appendChild(or);
     }
     card.appendChild(captureForm(question, card, waHref));
