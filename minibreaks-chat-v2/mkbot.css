@@ -219,6 +219,9 @@
 
 .mkb-capture-pair { display: flex; gap: 8px; }
 .mkb-capture-pair .mkb-field { flex: 1 1 0; min-width: 0; }
+.mkb-capture-pair .mkb-field-code { flex: 0 0 108px; }
+.mkb-capture-select { appearance: none; -webkit-appearance: none; background-image: none; padding-right: 6px; }
+.mkb-capture-othercode { margin: -2px 0 8px; }
 .mkb-field { display: block; margin: 0 0 8px; }
 .mkb-field-label { display: block; margin: 0 0 4px; font-size: 11px; font-weight: 600; color: var(--mkb-muted); }
 .mkb-field-label em, .mkb-field-hint { font-style: normal; font-weight: 400; color: #9aa1ad; }
@@ -260,6 +263,7 @@
 @media (max-width: 420px) {
   /* a 320px panel has no room for two fields side by side */
   .mkb-capture-pair { display: block; }
+  .mkb-capture-pair .mkb-field-code { flex: none; }
 }
 @media (max-width: 480px) {
   .mkb-handoff { padding: 10px; }

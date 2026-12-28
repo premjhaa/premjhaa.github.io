@@ -53,7 +53,9 @@ A refusal used to be a dead end. Now every refusal puts three things under the r
 
 1. **WhatsApp.** One button, `wa.me/<WHATSAPP_NUMBER>?text=<the guest's question>`. The question is already written in the message, so the guest only presses send.
 2. **A short form.** Name (optional), phone (required), and the question carried over from the chat and still editable. Submit posts it and the form is replaced by a confirmation.
-3. **One line under the form:** "Your number is used only to reply about this enquiry." No pre-ticked box, no marketing opt-in, nothing else collected.
+3. **One line under the form:** "We use your name, email and number only to reply about this enquiry. No marketing, no sharing." No pre-ticked box, nothing else collected.
+
+Checks, all before anything is sent: name at least 2 characters; email shaped like an address (one @, a dot in the domain); phone is the country code plus 6 to 15 digits, with Indian numbers held to their own rule of ten digits starting 6 to 9. Junk like 12345 or 1111111111 is refused with a plain message, and the field that failed takes focus.
 
 The refusal line itself is now one short sentence, and the citation link to the page it came from stays. The old text apologised twice and repeated the support number; that number now lives in the config, not in the message.
 
@@ -65,18 +67,18 @@ When `CAPTURE_ENDPOINT` holds a URL, submit sends exactly this:
 POST <CAPTURE_ENDPOINT>
 Content-Type: text/plain;charset=utf-8
 
-{"name":"...","phone":"...","question":"..."}
+{"name":"...","email":"...","phone":"+44 7700 900123","question":"..."}
 ```
 
-`text/plain` keeps it a simple CORS request, so the browser sends no preflight. The destination must:
+`phone` is the country code and the number together, so the team can dial it from anywhere; `name`, `email` and `phone` are never empty by the time this is sent. `text/plain` keeps it a simple CORS request, so the browser sends no preflight. The destination must:
 
 1. accept that POST and read the JSON from the raw body (not from form fields);
 2. reply `2xx` with a JSON body `{"ok": true}`. Anything else, or a network error, shows the guest "That did not go through", keeps their details in the form and points them back at WhatsApp;
 3. send `Access-Control-Allow-Origin` for the page's origin, or the browser blocks the page from reading the reply;
-4. check the phone again server-side (the widget checks it too, but a browser check is not a guarantee) and store or mail the enquiry before replying;
+4. check name, email and phone again server-side (the widget checks them too, but a browser check is not a guarantee) and store or mail the enquiry before replying; do not assume a ten-digit Indian number;
 5. stay free and account-free to use. `apps-script/Capture.gs` is a ready receiver for that shape, but it is not deployed and nothing points at it.
 
-`name` may be empty, `question` is the guest's own words (up to 500 characters), `phone` is what they typed.
+`question` is the guest's own words, up to 500 characters.
 
 ### Receiving it, three ways
 

@@ -32,16 +32,19 @@
        To wire it later, put one URL here. Nothing else in this file changes.
        That URL must:
          - accept POST with the body
-             {"name":"...","phone":"...","question":"..."}
-           sent as Content-Type: text/plain;charset=utf-8 (a simple CORS
-           request, so the browser sends no preflight);
+             {"name":"...","email":"...","phone":"+44 7700 900123","question":"..."}
+           where phone is the country code and the number together, so the
+           team can dial it from anywhere. Sent as Content-Type:
+           text/plain;charset=utf-8 (a simple CORS request, so the browser
+           sends no preflight);
          - reply 2xx with a JSON body {"ok":true}. Any other reply, or a
            network error, shows the guest "That did not go through", keeps
            their details in the form and points them back at WhatsApp;
          - send Access-Control-Allow-Origin for the page's origin, or the
            browser blocks the page from reading the reply;
-         - check the phone again server-side and store or mail the enquiry
-           before replying.
+         - check name, email and phone again server-side and store or mail
+           the enquiry before replying. A guest may be anywhere in the world:
+           do not assume a ten-digit Indian number.
        apps-script/Capture.gs in this repo is one ready-made receiver, but it is
        not deployed and nothing is wired to it.
      ========================================================================== */
@@ -181,17 +184,59 @@
     return 'https://wa.me/' + num + (q ? '?text=' + encodeURIComponent(q) : '');
   }
 
-  /* Indian mobile numbers: ten digits starting 6 to 9, with an optional +91
-     or a leading 0. Landlines are not accepted: the team has to be able to
-     call or WhatsApp back. */
-  function normalisePhone(value) {
-    var digits = String(value || '').replace(/\D/g, '');
-    if (digits.length === 12 && digits.slice(0, 2) === '91') digits = digits.slice(2);
-    else if (digits.length === 11 && digits.charAt(0) === '0') digits = digits.slice(1);
-    return digits;
+  /* Phone: a country code plus 6 to 15 digits, which covers every country's
+     numbering plan. Indian numbers keep their own rule, because the team will
+     dial them locally: ten digits starting 6 to 9. */
+  var COUNTRIES = [
+    ['+91', 'India'], ['+44', 'United Kingdom'], ['+1', 'United States / Canada'],
+    ['+971', 'UAE'], ['+966', 'Saudi Arabia'], ['+974', 'Qatar'], ['+965', 'Kuwait'],
+    ['+973', 'Bahrain'], ['+968', 'Oman'], ['+61', 'Australia'], ['+64', 'New Zealand'],
+    ['+65', 'Singapore'], ['+60', 'Malaysia'], ['+66', 'Thailand'], ['+62', 'Indonesia'],
+    ['+63', 'Philippines'], ['+84', 'Vietnam'], ['+81', 'Japan'], ['+82', 'South Korea'],
+    ['+86', 'China'], ['+852', 'Hong Kong'], ['+49', 'Germany'], ['+33', 'France'],
+    ['+34', 'Spain'], ['+39', 'Italy'], ['+31', 'Netherlands'], ['+32', 'Belgium'],
+    ['+41', 'Switzerland'], ['+43', 'Austria'], ['+353', 'Ireland'], ['+351', 'Portugal'],
+    ['+48', 'Poland'], ['+30', 'Greece'], ['+46', 'Sweden'], ['+47', 'Norway'],
+    ['+45', 'Denmark'], ['+358', 'Finland'], ['+420', 'Czechia'], ['+36', 'Hungary'],
+    ['+7', 'Russia'], ['+90', 'Turkey'], ['+972', 'Israel'], ['+27', 'South Africa'],
+    ['+234', 'Nigeria'], ['+254', 'Kenya'], ['+20', 'Egypt'], ['+212', 'Morocco'],
+    ['+55', 'Brazil'], ['+52', 'Mexico'], ['+54', 'Argentina'], ['+56', 'Chile'],
+    ['+57', 'Colombia'], ['+94', 'Sri Lanka'], ['+977', 'Nepal'], ['+880', 'Bangladesh'],
+    ['+92', 'Pakistan'], ['+975', 'Bhutan'], ['+960', 'Maldives'], ['+230', 'Mauritius'],
+    ['+other', 'Other']
+  ];
+
+  function digitsOf(value) { return String(value || '').replace(/\D/g, ''); }
+
+  /* Returns '' when the number is fine, or the message to show. */
+  function phoneProblem(code, number) {
+    var cc = digitsOf(code);
+    var num = digitsOf(number);
+    if (!num) return 'Add a phone number so the team can reach you.';
+    if (!cc) return 'Choose the country code for that number.';
+    if (cc === '91') {
+      if (num.length === 11 && num.charAt(0) === '0') num = num.slice(1);
+      if (!/^[6-9]\d{9}$/.test(num)) return 'That is not a 10-digit Indian mobile number. Check it, or change the country code if it is not Indian.';
+      return '';
+    }
+    if (num.length < 6 || num.length > 15) return 'That number does not look right. Include 6 to 15 digits, without spaces or dashes.';
+    if (/^(\d)\1+$/.test(num)) return 'That number does not look right. Check the digits.';
+    return '';
   }
-  function isIndianMobile(value) {
-    return /^[6-9]\d{9}$/.test(normalisePhone(value));
+
+  function emailProblem(value) {
+    var v = String(value || '').trim();
+    if (!v) return 'Add an email address so the team can reply.';
+    if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v)) return 'That email address does not look right.';
+    if (v.length > 120) return 'That email address is too long.';
+    return '';
+  }
+
+  function nameProblem(value) {
+    var v = String(value || '').trim();
+    if (v.length < 2) return 'Add your name so the team knows who they are replying to.';
+    if (v.length > 60) return 'That name is too long.';
+    return '';
   }
 
   function handoff(question, fromRow) {
@@ -247,17 +292,20 @@
     uid += 1;
     var ids = {
       name: 'mkb-name-' + uid,
+      email: 'mkb-email-' + uid,
+      code: 'mkb-code-' + uid,
+      codeOther: 'mkb-codeother-' + uid,
       phone: 'mkb-phone-' + uid,
       q: 'mkb-q-' + uid,
       status: 'mkb-status-' + uid,
       privacy: 'mkb-privacy-' + uid
     };
 
-    var form = el('form', 'mkb-capture', { novalidate: 'novalidate', 'aria-label': 'Leave your number and the team will reply' });
+    var form = el('form', 'mkb-capture', { novalidate: 'novalidate', 'aria-label': 'Leave your details and the team will reply' });
 
     var status = el('p', 'mkb-capture-status', { id: ids.status, role: 'status', 'aria-live': 'polite' });
     var privacy = el('p', 'mkb-capture-privacy', { id: ids.privacy });
-    privacy.textContent = 'We use your number only to reply about this enquiry. No marketing, no sharing.';
+    privacy.textContent = 'We use your name, email and number only to reply about this enquiry. No marketing, no sharing.';
 
     function makeField(labelText, hintText, control, describedBy) {
       var wrap = el('div', 'mkb-field');
@@ -274,15 +322,40 @@
       return wrap;
     }
 
-    var nameIn = el('input', 'mkb-capture-input', { type: 'text', id: ids.name, name: 'name', autocomplete: 'name', maxlength: '60', placeholder: 'Your name' });
+    var nameIn = el('input', 'mkb-capture-input', { type: 'text', id: ids.name, name: 'name', autocomplete: 'name', maxlength: '60', placeholder: 'Your name', required: 'required', 'aria-required': 'true' });
+    var emailIn = el('input', 'mkb-capture-input', { type: 'email', id: ids.email, name: 'email', inputmode: 'email', autocomplete: 'email', maxlength: '120', placeholder: 'you@example.com', required: 'required', 'aria-required': 'true' });
+
+    var codeSel = el('select', 'mkb-capture-input mkb-capture-select', { id: ids.code, name: 'country_code', 'aria-label': 'Country code' });
+    COUNTRIES.forEach(function (c) {
+      var o = el('option', '', { value: c[0] });
+      o.textContent = c[0] === '+other' ? 'Other' : c[0] + ' ' + c[1];
+      if (c[0] === '+91') o.selected = true;
+      codeSel.appendChild(o);
+    });
+    var codeOther = el('input', 'mkb-capture-input mkb-capture-othercode', { type: 'tel', id: ids.codeOther, name: 'country_code_other', inputmode: 'tel', maxlength: '5', placeholder: '+', 'aria-label': 'Country code, for example +351' });
+    codeOther.style.display = 'none';
+    codeSel.addEventListener('change', function () {
+      var other = codeSel.value === '+other';
+      codeOther.style.display = other ? '' : 'none';
+      if (other) codeOther.focus();
+    });
+
     var phoneIn = el('input', 'mkb-capture-input', { type: 'tel', id: ids.phone, name: 'phone', inputmode: 'tel', autocomplete: 'tel', maxlength: '20', placeholder: '98765 43210', required: 'required', 'aria-required': 'true' });
     var qIn = el('textarea', 'mkb-capture-input mkb-capture-q', { id: ids.q, name: 'question', rows: '2', maxlength: '500' });
     qIn.value = question || '';
 
-    var pair = el('div', 'mkb-capture-pair');
-    pair.appendChild(makeField('Name', '(optional)', nameIn));
-    pair.appendChild(makeField('Phone', '(required)', phoneIn, ids.status));
-    form.appendChild(pair);
+    var pairOne = el('div', 'mkb-capture-pair');
+    pairOne.appendChild(makeField('Name', '(required)', nameIn));
+    pairOne.appendChild(makeField('Email', '(required)', emailIn));
+    form.appendChild(pairOne);
+
+    var pairTwo = el('div', 'mkb-capture-pair');
+    var codeWrap = makeField('Country', '', codeSel);
+    codeWrap.className = 'mkb-field mkb-field-code';
+    pairTwo.appendChild(codeWrap);
+    pairTwo.appendChild(makeField('Phone', '(required)', phoneIn));
+    form.appendChild(pairTwo);
+    form.appendChild(codeOther);
     form.appendChild(makeField('Your question', '', qIn));
 
     var btn = el('button', 'mkb-capture-submit', { type: 'submit' });
@@ -295,9 +368,12 @@
       status.textContent = msg || '';
       status.setAttribute('data-bad', bad ? 'true' : 'false');
     }
-    function markPhone(bad) {
-      if (bad) phoneIn.setAttribute('aria-invalid', 'true');
-      else phoneIn.removeAttribute('aria-invalid');
+    function mark(control, bad) {
+      if (bad) control.setAttribute('aria-invalid', 'true');
+      else control.removeAttribute('aria-invalid');
+    }
+    function effectiveCode() {
+      return codeSel.value === '+other' ? codeOther.value : codeSel.value;
     }
 
     form.addEventListener('submit', function (e) {
@@ -306,26 +382,38 @@
       if (state === 'sending' || state === 'sent') return;
 
       var name = nameIn.value.trim();
+      var email = emailIn.value.trim();
+      var code = effectiveCode();
       var phone = phoneIn.value.trim();
       var q = qIn.value.trim() || question || '';
 
-      // empty
-      if (!phone) {
-        card.setAttribute('data-state', 'empty');
-        markPhone(true);
-        say('Add a phone number so the team can reply.', true);
-        phoneIn.focus();
-        return;
-      }
-      // invalid
-      if (!isIndianMobile(phone)) {
+      var nameErr = nameProblem(name);
+      var emailErr = emailProblem(email);
+      var phoneErr = phoneProblem(code, phone);
+
+      mark(nameIn, !!nameErr);
+      mark(emailIn, !!emailErr);
+      mark(phoneIn, !!phoneErr);
+      mark(codeSel, codeSel.value === '+other' && !digitsOf(codeOther.value));
+
+      if (nameErr) {
         card.setAttribute('data-state', 'invalid');
-        markPhone(true);
-        say('That is not a 10-digit Indian mobile number. Use 98765 43210, or +91 and the number.', true);
+        say(nameErr, true);
+        nameIn.focus();
+        return;
+      }
+      if (emailErr) {
+        card.setAttribute('data-state', 'invalid');
+        say(emailErr, true);
+        emailIn.focus();
+        return;
+      }
+      if (phoneErr) {
+        card.setAttribute('data-state', 'invalid');
+        say(phoneErr, true);
         phoneIn.focus();
         return;
       }
-      markPhone(false);
 
       // no destination agreed yet: say so, do not pretend to send
       if (!CAPTURE_ENDPOINT) {
@@ -344,7 +432,12 @@
       fetch(CAPTURE_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ name: name, phone: phone, question: q })
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          phone: '+' + digitsOf(code) + ' ' + digitsOf(phone),
+          question: q
+        })
       })
         .then(function (r) { return r.text(); })
         .then(function (body) {
