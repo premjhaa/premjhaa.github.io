@@ -17,6 +17,7 @@ Live demo:
 | `index.html` | Standalone chat page (panel rendered inline). |
 | `demo.html` | Mock MiniBreaks homepage with the bubble, so the placement can be judged. |
 | `build-index.py` | Rebuilds `index.json` from the live site. Run it when prices or hotels change. |
+| `apps-script/Capture.gs` | The receiver for the refusal form: a Google Apps Script web app that emails the enquiry to operations2@ and can also append it to a sheet. One file, free, editable at script.google.com. |
 
 ## Embedding it
 
@@ -33,6 +34,18 @@ Options, all optional, as attributes on the second tag:
 - `data-index="..."` — where `index.json` lives, if it is not next to `mkbot-widget.js`.
 - `data-label="Ask us"` — the launcher text.
 - `data-inline="true"` plus `data-mount="#some-div"` — renders the panel inside the page instead of as a floating bubble (this is how `index.html` does it).
+
+### The two settings
+
+Both sit at the top of `mkbot-widget.js`, marked `CONFIG`. They are the only place either value is written: no phone number appears in the HTML, the answer text or any message.
+
+```js
+var WHATSAPP_NUMBER  = '919560578967';  // digits only, country code first, no + or spaces
+var CAPTURE_ENDPOINT = '';              // the form posts here; empty hides the form
+```
+
+- `WHATSAPP_NUMBER` is the MiniBreaks business line the guest's WhatsApp opens to. Empty means the WhatsApp button is not shown at all.
+- `CAPTURE_ENDPOINT` is the URL the form posts to. Empty means the form is not shown, so a guest is never offered a form that cannot deliver. See `apps-script/Capture.gs` for the receiver, or use any endpoint that accepts the same request (below).
 
 Nothing else is needed. The widget makes exactly one network request: the index file.
 
@@ -53,6 +66,40 @@ Fixed 27 Dec 2026: the question "Do you have hotel near Chandigarh railway stati
 - **Cancellation and refund terms.** The site's own pages contradict each other: the Terms say bookings are non-refundable unless stated otherwise in writing, a hotel page says a refund applies if cancelled 24 hours before check-in, and the About page mentions "cancel-anytime". Until someone settles that, the bot says so and hands off to the phone number rather than picking one.
 - **Commission and partner terms.** Not published anywhere on the site, so it will not guess a figure.
 - **Anything off-topic.** It says what it can help with and gives the support number.
+
+## When the bot refuses: the handoff
+
+A refusal used to be a dead end. Now every refusal puts three things under the refusal line, inside the chat:
+
+1. **WhatsApp.** One button, `wa.me/<WHATSAPP_NUMBER>?text=<the guest's question>`. The question is already written in the message, so the guest only presses send.
+2. **A short form.** Name (optional), phone (required), and the question carried over from the chat and still editable. Submit posts it and the form is replaced by a confirmation.
+3. **One line under the form:** "Your number is used only to reply about this enquiry." No pre-ticked box, no marketing opt-in, nothing else collected.
+
+The refusal line itself is now one short sentence, and the citation link to the page it came from stays. The old text apologised twice and repeated the support number; that number now lives in the config, not in the message.
+
+### What the form sends
+
+```
+POST <CAPTURE_ENDPOINT>
+Content-Type: text/plain;charset=utf-8
+{"name":"...","phone":"...","question":"..."}
+```
+
+`text/plain` keeps it a simple CORS request, so the browser sends no preflight. Any 2xx reply whose JSON has `"ok": true` counts as delivered; `"ok": false` or a network error shows "That did not go through", keeps the details in the form and points back at WhatsApp. The receiver should:
+
+- validate the phone again (10 to 13 digits) — a browser check is not a guarantee;
+- return `Access-Control-Allow-Origin` for the page's origin (Apps Script's `ContentService` does this already);
+- do something durable with the row before it replies.
+
+### Receiving it, three ways
+
+| | What it needs | Cost | Where the data lives |
+| --- | --- | --- | --- |
+| **Email only** | An Apps Script web app in a Google account MiniBreaks controls, `SHEET_ID` left empty in `Capture.gs`. Mail goes out from that account, not from operations2@. | free | nowhere but the mailbox — if the mail is missed or filtered, the enquiry is gone |
+| **Sheet plus email** | The same script with `SHEET_ID` set to a sheet in that account. Share the sheet with whoever needs to work the list. | free | that Google account |
+| **PHP on minibreaks.in** | One file on their server (say `/chat/capture.php`) that reads the JSON body, writes it to their database or a log, and mails operations2@ with their existing mail setup. Plus `Access-Control-Allow-Origin` for the demo and live origins, and a honeypot or rate limit, since the URL is public. | free | their own server |
+
+The widget does not care which one it is: it is one URL in `CAPTURE_ENDPOINT`.
 
 ## Rebuilding the index
 
@@ -78,4 +125,6 @@ Two things to keep current by hand after a rebuild:
 
 ## Privacy
 
-The widget sends nothing anywhere. The only request it makes is for `index.json`, from the site's own server. Visitor questions never leave the browser.
+Asking a question sends nothing anywhere: the only request the widget makes is for `index.json`, from the site's own server, and every answer is worked out in the browser.
+
+The one exception is the refusal form, and only when the guest presses submit. It posts their name (if they gave one), their phone number and their question to `CAPTURE_ENDPOINT`, which is the MiniBreaks receiver. The line under the form says what the number is for: replying about that enquiry. Nothing else is collected, nothing is pre-ticked, and there are no cookies or analytics. The WhatsApp button is a plain link: nothing is sent until the guest presses send in WhatsApp.

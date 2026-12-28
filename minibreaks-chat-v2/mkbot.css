@@ -169,3 +169,100 @@
   position: static; width: 100%; max-width: 100%; height: 64vh; max-height: 620px; min-height: 380px;
   box-shadow: 0 18px 44px rgba(22, 24, 29, .12); border-radius: 18px;
 }
+
+/* ---- handoff shown when the bot refuses -------------------------------
+   Two ways out, in this order: WhatsApp with the question already written,
+   then a three-field form. Both live inside the message log, so they scroll
+   with the conversation. */
+.mkb-msg-handoff { display: block; }
+.mkb-handoff {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--mkb-line);
+  border-radius: 14px;
+  background: #fff;
+}
+.mkb-handoff-title { margin: 0 0 8px; font-size: 12.5px; line-height: 1.35; font-weight: 700; color: var(--mkb-ink); }
+
+.mkb-wa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: #128c7e;
+  color: #fff;
+  font: 700 13px/1 Montserrat, system-ui, -apple-system, Arial, sans-serif;
+  text-decoration: none;
+  letter-spacing: .1px;
+}
+.mkb-wa:hover { background: #0e7367; }
+.mkb-wa:focus-visible { outline: 2px solid #1b1b1b; outline-offset: 2px; }
+.mkb-wa svg { width: 17px; height: 17px; flex: 0 0 17px; }
+.mkb-wa-small { height: 36px; font-size: 12.5px; }
+
+.mkb-handoff-hint { margin: 6px 0 0; font-size: 11px; line-height: 1.4; color: var(--mkb-muted); }
+.mkb-handoff-or {
+  margin: 12px 0 8px;
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  color: var(--mkb-muted);
+  text-align: center;
+}
+
+.mkb-field { display: block; margin: 0 0 8px; }
+.mkb-field-label { display: block; margin: 0 0 4px; font-size: 11px; font-weight: 600; color: var(--mkb-muted); }
+.mkb-field-label em { font-style: normal; font-weight: 400; color: #9aa1ad; }
+.mkb-capture-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #dfe2ea;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--mkb-ink);
+  font: 400 13px/1.4 Montserrat, system-ui, -apple-system, Arial, sans-serif;
+}
+.mkb-capture-input:focus { outline: none; border-color: var(--mkb-pink); box-shadow: 0 0 0 3px rgba(245, 87, 108, .16); }
+.mkb-capture-q { height: auto; min-height: 52px; padding: 8px 10px; resize: vertical; line-height: 1.45; }
+.mkb-capture-submit {
+  width: 100%;
+  height: 40px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mkb-pink);
+  color: #fff;
+  font: 700 13px/1 Montserrat, system-ui, -apple-system, Arial, sans-serif;
+  cursor: pointer;
+}
+.mkb-capture-submit:hover { background: var(--mkb-pink-dark); }
+.mkb-capture-submit:disabled { opacity: .65; cursor: default; }
+.mkb-capture-submit:focus-visible { outline: 2px solid #1b1b1b; outline-offset: 2px; }
+.mkb-capture-status { margin: 6px 0 0; font-size: 11.5px; line-height: 1.4; color: var(--mkb-muted); }
+.mkb-capture-status[data-bad="true"] { color: #c0342b; }
+.mkb-capture-privacy { margin: 7px 0 0; font-size: 10.5px; line-height: 1.45; color: #8b919c; }
+.mkb-capture-done p { margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: var(--mkb-ink); }
+
+@media (max-width: 480px) {
+  .mkb-handoff { padding: 10px; }
+  /* 16px keeps iOS from zooming the page when a field takes focus */
+  .mkb-capture-input { font-size: 16px; }
+  .mkb-capture-q { font-size: 16px; }
+  .mkb-wa { height: 42px; font-size: 13.5px; }
+  .mkb-capture-submit { height: 42px; }
+}
+@media (max-width: 340px) {
+  .mkb-handoff { padding: 9px; border-radius: 12px; }
+  .mkb-handoff-title { font-size: 12px; }
+  .mkb-field-label { font-size: 10.5px; }
+}

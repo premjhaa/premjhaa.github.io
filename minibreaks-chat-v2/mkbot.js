@@ -244,11 +244,11 @@
       'ID proof at check-in', 'How do I book?', 'Do you take couples?'];
 
     function refuse(kind, q) {
-      if (kind === 'cancel') return A('I can\'t give you a cancellation or refund answer for a booking. The terms differ by hotel, and the pages that describe them don\'t agree with each other, so I won\'t guess. Your hotel page and your voucher carry the terms for your booking, and support can confirm them on ' + PHONE + '.', { intent: 'cancel', refused: true, source: 'Terms and Conditions', url: 'https://minibreaks.in/terms-condition' });
-      if (kind === 'partner') return A('Commission, payout and partner terms aren\'t published anywhere on the site and I don\'t hold them, so I won\'t quote a figure. The team can give you the written terms on ' + PHONE + '.', { intent: 'partner', refused: true, url: 'https://minibreaks.in/contact-us', source: 'Contact' });
-      if (kind === 'availability') return A('I can\'t confirm availability, hold a room or promise a time slot. The hotel page shows the live slots for your date, and that is the only place a slot is real.', { intent: 'availability', refused: true, source: 'Booking search', url: 'https://minibreaks.in/' });
-      if (kind === 'dateprice') return A('I only hold the published day-stay rates, checked ' + checked + '. I can\'t price a specific date or slot: the live price is calculated on the hotel page when you pick your date.', { intent: 'dateprice', refused: true, url: 'https://minibreaks.in/' });
-      return A('That one is outside what I can answer. I can help with cities, hotels, day-stay timings, check-in, payment and how booking works. For anything else, the team is on ' + PHONE + '.', { intent: 'offtopic', refused: true, url: SITE });
+      if (kind === 'cancel') return A('I can\'t answer cancellation or refund terms: they differ by hotel, and the site\'s own pages disagree.', { intent: 'cancel', refused: true, source: 'Terms and Conditions', url: 'https://minibreaks.in/terms-condition' });
+      if (kind === 'partner') return A('Commission and partner terms aren\'t published on the site, so I can\'t quote them.', { intent: 'partner', refused: true, url: 'https://minibreaks.in/contact-us', source: 'Contact' });
+      if (kind === 'availability') return A('I can\'t check availability or hold a slot for a date.', { intent: 'availability', refused: true, source: 'Booking search', url: 'https://minibreaks.in/' });
+      if (kind === 'dateprice') return A('I can\'t price a specific date. I only hold published day-stay rates, checked ' + checked + '.', { intent: 'dateprice', refused: true, url: 'https://minibreaks.in/' });
+      return A('That\'s outside what I answer: I cover cities, hotels, day-stay timings, ID and booking.', { intent: 'offtopic', refused: true, url: SITE });
     }
 
     function answer(q) {

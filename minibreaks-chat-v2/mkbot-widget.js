@@ -13,6 +13,32 @@
   'use strict';
   if (window.MiniBreaksChat && window.MiniBreaksChat.__loaded) return;
 
+  /* ==========================================================================
+     CONFIG. These two values are the only ones to edit. No phone number is
+     written anywhere else: not in the HTML, not in the answer text, not in
+     the messages.
+
+     WHATSAPP_NUMBER
+       The MiniBreaks business WhatsApp number that guest chats go to.
+       Digits only, country code first, no "+" and no spaces.
+       Leave it empty and the WhatsApp button is not shown.
+
+     CAPTURE_ENDPOINT
+       Where the "leave your number" form posts. One URL, POSTed with a JSON
+       body {name, phone, question} and Content-Type: text/plain (text/plain
+       keeps the request a simple CORS request, so the browser sends no
+       preflight and the receiver needs only an Access-Control-Allow-Origin
+       header to let the page read the reply). Any 2xx reply whose JSON has
+       "ok": true counts as delivered.
+       Leave it empty and the form is not shown, so a guest is never offered
+       a form that cannot deliver. The reference receiver (Apps Script, which
+       emails the details and can also append them to a sheet) is in
+       apps-script/Capture.gs in this repo.
+     ========================================================================== */
+  var WHATSAPP_NUMBER = '919560578967';
+  var CAPTURE_ENDPOINT = '';
+  /* ========================================================================== */
+
   var script = document.currentScript || (function () {
     var s = document.getElementsByTagName('script');
     return s[s.length - 1];
@@ -27,8 +53,10 @@
 
   var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.9 8.9 0 0 1-3.9-.9L3 21l1.9-5.1A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   var ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12 20 4l-8 16-2.2-6.2L4 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  var ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 1.67c2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.25 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24Zm-2.6 4.1c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.87 1.21 3.07.15.2 2.05 3.27 5.02 4.46 2.47.99 2.97.79 3.5.74.54-.05 1.73-.7 1.97-1.38.24-.68.24-1.26.17-1.38-.07-.12-.27-.2-.56-.35-.29-.15-1.73-.85-2-.95-.27-.1-.46-.15-.66.15-.2.3-.76.95-.93 1.15-.17.2-.34.22-.63.07-.29-.15-1.22-.45-2.32-1.43-.86-.77-1.44-1.71-1.6-2-.17-.3-.02-.46.13-.6.13-.13.29-.35.44-.52.15-.17.2-.3.29-.5.1-.2.05-.37-.02-.52-.07-.15-.65-1.58-.9-2.16-.23-.57-.47-.49-.65-.5h-.55Z"/></svg>';
 
   var bot = null, root, panel, log, input, send, chips, opened = false, greeted = false;
+  var handoffRow = null;
 
   function el(tag, cls, attrs) {
     var n = document.createElement(tag);
@@ -110,10 +138,168 @@
     }
     row.appendChild(b);
     log.appendChild(row);
+    scrollToEnd();
+    return row;
+  }
+
+  function scrollToEnd() {
     var toBottom = function () { log.scrollTop = log.scrollHeight; };
     toBottom();
     if (typeof requestAnimationFrame === 'function') { requestAnimationFrame(toBottom); setTimeout(toBottom, 120); }
+  }
+
+  /* ---- the handoff: shown whenever the bot refuses ---------------------- */
+
+  function whatsappHref(question) {
+    var num = String(WHATSAPP_NUMBER || '').replace(/\D/g, '');
+    if (!num) return '';
+    var q = String(question || '').trim();
+    return 'https://wa.me/' + num + (q ? '?text=' + encodeURIComponent(q) : '');
+  }
+
+  function handoff(question) {
+    var waHref = whatsappHref(question);
+    var canPost = !!CAPTURE_ENDPOINT;
+    if (!waHref && !canPost) return null;
+
+    // One live card at a time. A card the guest already used stays put, so the
+    // confirmation they just got is not wiped by their next question.
+    if (handoffRow && handoffRow.parentNode) {
+      var prev = handoffRow.querySelector('.mkb-handoff');
+      if (!prev || prev.getAttribute('data-state') !== 'sent') handoffRow.parentNode.removeChild(handoffRow);
+    }
+
+    var row = el('div', 'mkb-msg mkb-msg-handoff', { 'data-who': 'bot' });
+    var card = el('div', 'mkb-handoff', { 'data-state': 'idle' });
+    row.appendChild(card);
+
+    var title = el('p', 'mkb-handoff-title');
+    title.textContent = 'Get this answered by the team';
+    card.appendChild(title);
+
+    if (waHref) {
+      var wa = el('a', 'mkb-wa', { href: waHref, target: '_blank', rel: 'noopener noreferrer' });
+      wa.innerHTML = ICON_WA + '<span>Send this on WhatsApp</span>';
+      card.appendChild(wa);
+      var hint = el('p', 'mkb-handoff-hint');
+      hint.textContent = 'Your question is already written in the message. You only press send.';
+      card.appendChild(hint);
+    }
+
+    if (canPost) {
+      if (waHref) {
+        var or = el('p', 'mkb-handoff-or');
+        or.textContent = 'or leave your number';
+        card.appendChild(or);
+      }
+      card.appendChild(captureForm(question, card, waHref));
+    }
+
+    log.appendChild(row);
+    handoffRow = row;
+    scrollToEnd();
     return row;
+  }
+
+  function field(labelText, inputEl, hintText) {
+    var wrap = el('label', 'mkb-field');
+    var span = el('span', 'mkb-field-label');
+    span.textContent = labelText;
+    if (hintText) {
+      var em = el('em');
+      em.textContent = ' ' + hintText;
+      span.appendChild(em);
+    }
+    wrap.appendChild(span);
+    wrap.appendChild(inputEl);
+    return wrap;
+  }
+
+  function captureForm(question, card, waHref) {
+    var form = el('form', 'mkb-capture', { novalidate: 'novalidate', 'aria-label': 'Leave your number and the team will reply' });
+
+    var nameIn = el('input', 'mkb-capture-input', { type: 'text', name: 'name', autocomplete: 'name', maxlength: '60', placeholder: 'Your name' });
+    var phoneIn = el('input', 'mkb-capture-input', { type: 'tel', name: 'phone', inputmode: 'tel', autocomplete: 'tel', maxlength: '20', placeholder: 'Phone number', required: 'required', 'aria-required': 'true' });
+    var qIn = el('textarea', 'mkb-capture-input mkb-capture-q', { name: 'question', rows: '2', maxlength: '500' });
+    qIn.value = question || '';
+
+    form.appendChild(field('Name', nameIn, '(optional)'));
+    form.appendChild(field('Phone', phoneIn));
+    form.appendChild(field('Your question', qIn));
+
+    var btn = el('button', 'mkb-capture-submit', { type: 'submit' });
+    btn.textContent = 'Send to MiniBreaks';
+    form.appendChild(btn);
+
+    var status = el('p', 'mkb-capture-status', { role: 'status', 'aria-live': 'polite' });
+    form.appendChild(status);
+
+    var privacy = el('p', 'mkb-capture-privacy');
+    privacy.textContent = 'Your number is used only to reply about this enquiry.';
+    form.appendChild(privacy);
+
+    function say(msg, bad) {
+      status.textContent = msg || '';
+      status.setAttribute('data-bad', bad ? 'true' : 'false');
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (card.getAttribute('data-state') === 'sending' || card.getAttribute('data-state') === 'sent') return;
+
+      var name = nameIn.value.trim();
+      var phone = phoneIn.value.trim();
+      var q = qIn.value.trim() || question || '';
+      var digits = phone.replace(/\D/g, '');
+
+      if (digits.length < 10 || digits.length > 13) {
+        card.setAttribute('data-state', 'invalid');
+        say('Add a phone number we can reach you on.', true);
+        phoneIn.focus();
+        return;
+      }
+
+      card.setAttribute('data-state', 'sending');
+      btn.disabled = true;
+      btn.textContent = 'Sending\u2026';
+      say('', false);
+
+      fetch(CAPTURE_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ name: name, phone: phone, question: q })
+      })
+        .then(function (r) { return r.text(); })
+        .then(function (body) {
+          var ok = true;
+          try { var j = JSON.parse(body); if (j && j.ok === false) ok = false; } catch (err) { /* not JSON: treat a 2xx as delivered */ }
+          if (!ok) throw new Error('rejected');
+          card.setAttribute('data-state', 'sent');
+          form.parentNode.replaceChild(doneBlock(name, waHref), form);
+          scrollToEnd();
+        })
+        .catch(function () {
+          card.setAttribute('data-state', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Try again';
+          say('That did not go through.' + (waHref ? ' Use WhatsApp above, or try once more.' : ' Please try once more.'), true);
+        });
+    });
+
+    return form;
+  }
+
+  function doneBlock(name, waHref) {
+    var box = el('div', 'mkb-capture-done');
+    var p = el('p');
+    p.textContent = 'Sent.' + (name ? ' Thanks, ' + name.split(' ')[0] + '.' : '') + ' The team will reply about this enquiry.';
+    box.appendChild(p);
+    if (waHref) {
+      var a = el('a', 'mkb-wa mkb-wa-small', { href: waHref, target: '_blank', rel: 'noopener noreferrer' });
+      a.innerHTML = ICON_WA + '<span>Rather chat now? WhatsApp</span>';
+      box.appendChild(a);
+    }
+    return box;
   }
 
   function setChips(list) {
@@ -144,6 +330,7 @@
     if (!bot) { bubble('The answer index is still loading. One moment.', 'bot'); return; }
     var a = bot.answer(text);
     bubble(a.text, 'bot', { url: a.url, source: a.source, refused: a.refused });
+    if (a.refused) handoff(text);
   }
 
   function load() {
@@ -156,7 +343,8 @@
       })
       .catch(function () {
         bot = null;
-        bubble('The answer index could not load. You can reach the team on +91 9560578967.', 'bot');
+        bubble('The answer index could not load. You can reach the team on WhatsApp instead.', 'bot');
+        handoff('');
       });
   }
 
