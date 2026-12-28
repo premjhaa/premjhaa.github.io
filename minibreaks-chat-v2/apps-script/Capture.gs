@@ -57,9 +57,9 @@ var SHEET_TAB = 'Enquiries';
 // Every enquiry goes to all of these, one message each, so a bounce on one
 // address is visible instead of hiding behind a successful send to another.
 // Add, remove or change an address here; nothing else needs editing.
+// Keep this to operations2@ unless Prem says otherwise.
 var NOTIFY_EMAILS = [
-  'operations2@minibreaks.in',
-  'operations@minibreaks.in'
+  'operations2@minibreaks.in'
 ];
 
 /* ---- the endpoint ------------------------------------------------------ */
