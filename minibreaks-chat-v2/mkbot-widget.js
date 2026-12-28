@@ -162,7 +162,13 @@
     return 'https://wa.me/' + num + (q ? '?text=' + encodeURIComponent(q) : '');
   }
 
-  function handoff(question) {
+  function scrollRowToTop(row) {
+    if (!row || !log) return;
+    var top = row.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop - 6;
+    log.scrollTop = Math.max(0, top);
+  }
+
+  function handoff(question, fromRow) {
     var waHref = whatsappHref(question);
     var canPost = !!CAPTURE_ENDPOINT;
     var showForm = canPost || PREVIEW;
@@ -188,7 +194,7 @@
       wa.innerHTML = ICON_WA + '<span>Send this on WhatsApp</span>';
       card.appendChild(wa);
       var hint = el('p', 'mkb-handoff-hint');
-      hint.textContent = 'Your question is already written in the message. You only press send.';
+      hint.textContent = 'Your question is already written in the message. Just press send.';
       card.appendChild(hint);
     }
 
@@ -203,7 +209,9 @@
 
     log.appendChild(row);
     handoffRow = row;
-    scrollToEnd();
+    // Show the refusal line the guest just read, with the card under it, rather
+    // than jumping past it to the bottom of a card that is taller than the log.
+    scrollRowToTop(fromRow || row);
     return row;
   }
 
@@ -229,8 +237,10 @@
     var qIn = el('textarea', 'mkb-capture-input mkb-capture-q', { name: 'question', rows: '2', maxlength: '500' });
     qIn.value = question || '';
 
-    form.appendChild(field('Name', nameIn, '(optional)'));
-    form.appendChild(field('Phone', phoneIn));
+    var pair = el('div', 'mkb-capture-pair');
+    pair.appendChild(field('Name', nameIn, '(optional)'));
+    pair.appendChild(field('Phone', phoneIn));
+    form.appendChild(pair);
     form.appendChild(field('Your question', qIn));
 
     var btn = el('button', 'mkb-capture-submit', { type: 'submit' });
@@ -341,8 +351,8 @@
     bubble(text, 'you');
     if (!bot) { bubble('The answer index is still loading. One moment.', 'bot'); return; }
     var a = bot.answer(text);
-    bubble(a.text, 'bot', { url: a.url, source: a.source, refused: a.refused });
-    if (a.refused) handoff(text);
+    var refusalRow = bubble(a.text, 'bot', { url: a.url, source: a.source, refused: a.refused });
+    if (a.refused) handoff(text, refusalRow);
   }
 
   function load() {

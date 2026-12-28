@@ -217,6 +217,8 @@
   text-align: center;
 }
 
+.mkb-capture-pair { display: flex; gap: 8px; }
+.mkb-capture-pair .mkb-field { flex: 1 1 0; min-width: 0; }
 .mkb-field { display: block; margin: 0 0 8px; }
 .mkb-field-label { display: block; margin: 0 0 4px; font-size: 11px; font-weight: 600; color: var(--mkb-muted); }
 .mkb-field-label em { font-style: normal; font-weight: 400; color: #9aa1ad; }
@@ -253,6 +255,10 @@
 .mkb-capture-privacy { margin: 7px 0 0; font-size: 10.5px; line-height: 1.45; color: #8b919c; }
 .mkb-capture-done p { margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: var(--mkb-ink); }
 
+@media (max-width: 420px) {
+  /* a 320px panel has no room for two fields side by side */
+  .mkb-capture-pair { display: block; }
+}
 @media (max-width: 480px) {
   .mkb-handoff { padding: 10px; }
   /* 16px keeps iOS from zooming the page when a field takes focus */
