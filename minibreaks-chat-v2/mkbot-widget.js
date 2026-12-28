@@ -8,7 +8,11 @@
      data-inline  "true" to render the panel in the page instead of a floating bubble
      data-mount   CSS selector for the inline container
      data-open    "true" to open on load
-     data-label   launcher label (default "Ask MiniBreaks") */
+     data-label   launcher label (default "Ask MiniBreaks")
+     data-preview "true" shows the refusal form even when CAPTURE_ENDPOINT is
+                  empty, for the demo pages only. In that state the form does
+                  not send anything: it says so when submitted. Never use it
+                  on a page a guest can reach. */
 (function () {
   'use strict';
   if (window.MiniBreaksChat && window.MiniBreaksChat.__loaded) return;
@@ -50,6 +54,7 @@
   var MOUNT = (script && script.getAttribute('data-mount')) || '';
   var OPEN_ON_LOAD = script && script.getAttribute('data-open') === 'true';
   var LABEL = (script && script.getAttribute('data-label')) || 'Ask MiniBreaks';
+  var PREVIEW = script && script.getAttribute('data-preview') === 'true';
 
   var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.9 8.9 0 0 1-3.9-.9L3 21l1.9-5.1A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   var ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12 20 4l-8 16-2.2-6.2L4 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -160,7 +165,8 @@
   function handoff(question) {
     var waHref = whatsappHref(question);
     var canPost = !!CAPTURE_ENDPOINT;
-    if (!waHref && !canPost) return null;
+    var showForm = canPost || PREVIEW;
+    if (!waHref && !showForm) return null;
 
     // One live card at a time. A card the guest already used stays put, so the
     // confirmation they just got is not wiped by their next question.
@@ -186,13 +192,13 @@
       card.appendChild(hint);
     }
 
-    if (canPost) {
+    if (showForm) {
       if (waHref) {
         var or = el('p', 'mkb-handoff-or');
         or.textContent = 'or leave your number';
         card.appendChild(or);
       }
-      card.appendChild(captureForm(question, card, waHref));
+      card.appendChild(captureForm(question, card, waHref, canPost));
     }
 
     log.appendChild(row);
@@ -215,7 +221,7 @@
     return wrap;
   }
 
-  function captureForm(question, card, waHref) {
+  function captureForm(question, card, waHref, canPost) {
     var form = el('form', 'mkb-capture', { novalidate: 'novalidate', 'aria-label': 'Leave your number and the team will reply' });
 
     var nameIn = el('input', 'mkb-capture-input', { type: 'text', name: 'name', autocomplete: 'name', maxlength: '60', placeholder: 'Your name' });
@@ -256,6 +262,12 @@
         card.setAttribute('data-state', 'invalid');
         say('Add a phone number we can reach you on.', true);
         phoneIn.focus();
+        return;
+      }
+
+      if (!canPost) {
+        card.setAttribute('data-state', 'preview');
+        say('Preview only: this form is not connected to a mailbox yet.', true);
         return;
       }
 

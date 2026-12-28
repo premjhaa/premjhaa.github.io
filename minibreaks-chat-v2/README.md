@@ -47,6 +47,8 @@ var CAPTURE_ENDPOINT = '';              // the form posts here; empty hides the 
 - `WHATSAPP_NUMBER` is the MiniBreaks business line the guest's WhatsApp opens to. Empty means the WhatsApp button is not shown at all.
 - `CAPTURE_ENDPOINT` is the URL the form posts to. Empty means the form is not shown, so a guest is never offered a form that cannot deliver. See `apps-script/Capture.gs` for the receiver, or use any endpoint that accepts the same request (below).
 
+`data-preview="true"` on the script tag shows the form even with `CAPTURE_ENDPOINT` empty. It is for `demo.html` and `index.html` only: it never sends anything, and says "Preview only" when submitted. Do not put it on a page a guest can reach.
+
 Nothing else is needed. The widget makes exactly one network request: the index file.
 
 ## What it answers
