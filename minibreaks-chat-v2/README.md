@@ -37,37 +37,15 @@ Options, all optional, as attributes on the second tag:
 
 ### The two settings
 
-Both sit at the top of `mkbot-widget.js`, marked `CONFIG`. They are the only place either value is written: no phone number appears in the HTML, the answer text or any message.
+Both sit at the top of `mkbot-widget.js`, in one block marked `CONFIG`. They are the only place either value is written: no phone number appears in the HTML, the answer text or any message.
 
 ```js
 var WHATSAPP_NUMBER  = '919560578967';  // digits only, country code first, no + or spaces
-var CAPTURE_ENDPOINT = '';              // the form posts here; empty hides the form
+var CAPTURE_ENDPOINT = '';              // the form's destination. Empty on purpose.
 ```
 
-- `WHATSAPP_NUMBER` is the MiniBreaks business line the guest's WhatsApp opens to. Empty means the WhatsApp button is not shown at all.
-- `CAPTURE_ENDPOINT` is the URL the form posts to. Empty means the form is not shown, so a guest is never offered a form that cannot deliver. See `apps-script/Capture.gs` for the receiver, or use any endpoint that accepts the same request (below).
-
-`data-preview="true"` on the script tag shows the form even with `CAPTURE_ENDPOINT` empty. It is for `demo.html` and `index.html` only: it never sends anything, and says "Preview only" when submitted. Do not put it on a page a guest can reach.
-
-Nothing else is needed. The widget makes exactly one network request: the index file.
-
-## What it answers
-
-From the site's own pages: which cities have day-stay hotels and how many, hotels in a city with their published 4/6/8-hour rates, a named hotel's address, star rating and day-stay window, how booking works, durations and the 12 PM to 6 PM day-stay window, check-in and check-out times, accepted ID proof, payment methods and fees, spa/dining/bar add-ons with prices, group and corporate bookings, the support number, and the site's FAQ and policy text.
-
-Every answer carries a link to the page it came from.
-
-**A city named in the question is a hard filter.** If the question says Chandigarh, only Chandigarh hotels can come back; a landmark or area word (railway station, airport, temple, sector, market) never pulls in a hotel from another city. When the city is named but has no hotels, the bot says so and lists the cities that do have them, instead of substituting a hotel from somewhere else. Naming two cities returns both. A landmark with no city gets a "which city?" reply.
-
-Fixed 27 Dec 2026: the question "Do you have hotel near Chandigarh railway station" was answered with a New Delhi hotel because the hotel-name matcher ran before the city filter and "railway station" was enough to match "Bloomrooms @ New Delhi Railway Station". Hotel matching is now restricted to the named city. Two smaller fixes in the same pass: the bot's own "Do you take couples?" chip was refused as off-topic (the rule only matched the singular), and "cancellation" was answered with a raw dump of the Terms page instead of the cancellation refusal.
-
-## What it refuses, by design
-
-- **A price for a specific date.** It holds published rates, not live ones. It quotes a rate only with the date it was checked and a link to the hotel page.
-- **Availability, a slot, or a hold.** Never confirmed.
-- **Cancellation and refund terms.** The site's own pages contradict each other: the Terms say bookings are non-refundable unless stated otherwise in writing, a hotel page says a refund applies if cancelled 24 hours before check-in, and the About page mentions "cancel-anytime". Until someone settles that, the bot says so and hands off to the phone number rather than picking one.
-- **Commission and partner terms.** Not published anywhere on the site, so it will not guess a figure.
-- **Anything off-topic.** It says what it can help with and gives the support number.
+- `WHATSAPP_NUMBER` is the MiniBreaks business line the guest's WhatsApp opens to. Empty means the WhatsApp button is not shown.
+- `CAPTURE_ENDPOINT` is where the form posts. **It is empty and no destination has been agreed yet.** With it empty the form does not pretend to send: on submit it says it is not connected, keeps what the guest typed, and points them at WhatsApp, which is the working route today. Filling this one string is the whole wiring job.
 
 ## When the bot refuses: the handoff
 
@@ -79,19 +57,26 @@ A refusal used to be a dead end. Now every refusal puts three things under the r
 
 The refusal line itself is now one short sentence, and the citation link to the page it came from stays. The old text apologised twice and repeated the support number; that number now lives in the config, not in the message.
 
-### What the form sends
+### What the form sends, and what the destination must do
+
+When `CAPTURE_ENDPOINT` holds a URL, submit sends exactly this:
 
 ```
 POST <CAPTURE_ENDPOINT>
 Content-Type: text/plain;charset=utf-8
+
 {"name":"...","phone":"...","question":"..."}
 ```
 
-`text/plain` keeps it a simple CORS request, so the browser sends no preflight. Any 2xx reply whose JSON has `"ok": true` counts as delivered; `"ok": false` or a network error shows "That did not go through", keeps the details in the form and points back at WhatsApp. The receiver should:
+`text/plain` keeps it a simple CORS request, so the browser sends no preflight. The destination must:
 
-- validate the phone again (10 to 13 digits) — a browser check is not a guarantee;
-- return `Access-Control-Allow-Origin` for the page's origin (Apps Script's `ContentService` does this already);
-- do something durable with the row before it replies.
+1. accept that POST and read the JSON from the raw body (not from form fields);
+2. reply `2xx` with a JSON body `{"ok": true}`. Anything else, or a network error, shows the guest "That did not go through", keeps their details in the form and points them back at WhatsApp;
+3. send `Access-Control-Allow-Origin` for the page's origin, or the browser blocks the page from reading the reply;
+4. check the phone again server-side (the widget checks it too, but a browser check is not a guarantee) and store or mail the enquiry before replying;
+5. stay free and account-free to use. `apps-script/Capture.gs` is a ready receiver for that shape, but it is not deployed and nothing points at it.
+
+`name` may be empty, `question` is the guest's own words (up to 500 characters), `phone` is what they typed.
 
 ### Receiving it, three ways
 

@@ -8,36 +8,42 @@
      data-inline  "true" to render the panel in the page instead of a floating bubble
      data-mount   CSS selector for the inline container
      data-open    "true" to open on load
-     data-label   launcher label (default "Ask MiniBreaks")
-     data-preview "true" shows the refusal form even when CAPTURE_ENDPOINT is
-                  empty, for the demo pages only. In that state the form does
-                  not send anything: it says so when submitted. Never use it
-                  on a page a guest can reach. */
+     data-label   launcher label (default "Ask MiniBreaks") */
 (function () {
   'use strict';
   if (window.MiniBreaksChat && window.MiniBreaksChat.__loaded) return;
 
   /* ==========================================================================
-     CONFIG. These two values are the only ones to edit. No phone number is
-     written anywhere else: not in the HTML, not in the answer text, not in
-     the messages.
+     CONFIG. Edit here and nowhere else. No phone number is written anywhere
+     else in this widget: not in the HTML, not in the answer text, not in any
+     message.
 
      WHATSAPP_NUMBER
        The MiniBreaks business WhatsApp number that guest chats go to.
        Digits only, country code first, no "+" and no spaces.
-       Leave it empty and the WhatsApp button is not shown.
+       Empty means the WhatsApp button is not shown.
 
      CAPTURE_ENDPOINT
-       Where the "leave your number" form posts. One URL, POSTed with a JSON
-       body {name, phone, question} and Content-Type: text/plain (text/plain
-       keeps the request a simple CORS request, so the browser sends no
-       preflight and the receiver needs only an Access-Control-Allow-Origin
-       header to let the page read the reply). Any 2xx reply whose JSON has
-       "ok": true counts as delivered.
-       Leave it empty and the form is not shown, so a guest is never offered
-       a form that cannot deliver. The reference receiver (Apps Script, which
-       emails the details and can also append them to a sheet) is in
-       apps-script/Capture.gs in this repo.
+       The form's destination. It is EMPTY ON PURPOSE: no destination has been
+       agreed yet, and with it empty the form never pretends to send. On submit
+       it says plainly that it is not connected, keeps what the guest typed, and
+       points back at WhatsApp, which is the working route today.
+
+       To wire it later, put one URL here. Nothing else in this file changes.
+       That URL must:
+         - accept POST with the body
+             {"name":"...","phone":"...","question":"..."}
+           sent as Content-Type: text/plain;charset=utf-8 (a simple CORS
+           request, so the browser sends no preflight);
+         - reply 2xx with a JSON body {"ok":true}. Any other reply, or a
+           network error, shows the guest "That did not go through", keeps
+           their details in the form and points them back at WhatsApp;
+         - send Access-Control-Allow-Origin for the page's origin, or the
+           browser blocks the page from reading the reply;
+         - check the phone again server-side and store or mail the enquiry
+           before replying.
+       apps-script/Capture.gs in this repo is one ready-made receiver, but it is
+       not deployed and nothing is wired to it.
      ========================================================================== */
   var WHATSAPP_NUMBER = '919560578967';
   var CAPTURE_ENDPOINT = '';
@@ -54,14 +60,13 @@
   var MOUNT = (script && script.getAttribute('data-mount')) || '';
   var OPEN_ON_LOAD = script && script.getAttribute('data-open') === 'true';
   var LABEL = (script && script.getAttribute('data-label')) || 'Ask MiniBreaks';
-  var PREVIEW = script && script.getAttribute('data-preview') === 'true';
 
   var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.9 8.9 0 0 1-3.9-.9L3 21l1.9-5.1A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   var ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12 20 4l-8 16-2.2-6.2L4 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   var ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 1.67c2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.25 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24Zm-2.6 4.1c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.87 1.21 3.07.15.2 2.05 3.27 5.02 4.46 2.47.99 2.97.79 3.5.74.54-.05 1.73-.7 1.97-1.38.24-.68.24-1.26.17-1.38-.07-.12-.27-.2-.56-.35-.29-.15-1.73-.85-2-.95-.27-.1-.46-.15-.66.15-.2.3-.76.95-.93 1.15-.17.2-.34.22-.63.07-.29-.15-1.22-.45-2.32-1.43-.86-.77-1.44-1.71-1.6-2-.17-.3-.02-.46.13-.6.13-.13.29-.35.44-.52.15-.17.2-.3.29-.5.1-.2.05-.37-.02-.52-.07-.15-.65-1.58-.9-2.16-.23-.57-.47-.49-.65-.5h-.55Z"/></svg>';
 
   var bot = null, root, panel, log, input, send, chips, opened = false, greeted = false;
-  var handoffRow = null;
+  var handoffRow = null, uid = 0;
 
   function el(tag, cls, attrs) {
     var n = document.createElement(tag);
@@ -153,6 +158,12 @@
     if (typeof requestAnimationFrame === 'function') { requestAnimationFrame(toBottom); setTimeout(toBottom, 120); }
   }
 
+  function scrollRowToTop(row) {
+    if (!row || !log) return;
+    var top = row.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop - 6;
+    log.scrollTop = Math.max(0, top);
+  }
+
   /* ---- the handoff: shown whenever the bot refuses ---------------------- */
 
   function whatsappHref(question) {
@@ -162,23 +173,28 @@
     return 'https://wa.me/' + num + (q ? '?text=' + encodeURIComponent(q) : '');
   }
 
-  function scrollRowToTop(row) {
-    if (!row || !log) return;
-    var top = row.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop - 6;
-    log.scrollTop = Math.max(0, top);
+  /* Indian mobile numbers: ten digits starting 6 to 9, with an optional +91
+     or a leading 0. Landlines are not accepted: the team has to be able to
+     call or WhatsApp back. */
+  function normalisePhone(value) {
+    var digits = String(value || '').replace(/\D/g, '');
+    if (digits.length === 12 && digits.slice(0, 2) === '91') digits = digits.slice(2);
+    else if (digits.length === 11 && digits.charAt(0) === '0') digits = digits.slice(1);
+    return digits;
+  }
+  function isIndianMobile(value) {
+    return /^[6-9]\d{9}$/.test(normalisePhone(value));
   }
 
   function handoff(question, fromRow) {
     var waHref = whatsappHref(question);
-    var canPost = !!CAPTURE_ENDPOINT;
-    var showForm = canPost || PREVIEW;
-    if (!waHref && !showForm) return null;
+    if (!waHref && !CAPTURE_ENDPOINT) return null;
 
     // One live card at a time. A card the guest already used stays put, so the
     // confirmation they just got is not wiped by their next question.
     if (handoffRow && handoffRow.parentNode) {
       var prev = handoffRow.querySelector('.mkb-handoff');
-      if (!prev || prev.getAttribute('data-state') !== 'sent') handoffRow.parentNode.removeChild(handoffRow);
+      if (!prev || prev.getAttribute('data-state') === 'idle') handoffRow.parentNode.removeChild(handoffRow);
     }
 
     var row = el('div', 'mkb-msg mkb-msg-handoff', { 'data-who': 'bot' });
@@ -198,14 +214,15 @@
       card.appendChild(hint);
     }
 
-    if (showForm) {
-      if (waHref) {
-        var or = el('p', 'mkb-handoff-or');
-        or.textContent = 'or leave your number';
-        card.appendChild(or);
-      }
-      card.appendChild(captureForm(question, card, waHref, canPost));
+    // The form is always offered. With no destination it says so on submit
+    // instead of pretending to send, so the design can be judged now and wired
+    // later with one string.
+    if (waHref) {
+      var or = el('p', 'mkb-handoff-or');
+      or.textContent = 'or leave your number';
+      card.appendChild(or);
     }
+    card.appendChild(captureForm(question, card, waHref));
 
     log.appendChild(row);
     handoffRow = row;
@@ -215,76 +232,103 @@
     return row;
   }
 
-  function field(labelText, inputEl, hintText) {
-    var wrap = el('label', 'mkb-field');
-    var span = el('span', 'mkb-field-label');
-    span.textContent = labelText;
-    if (hintText) {
-      var em = el('em');
-      em.textContent = ' ' + hintText;
-      span.appendChild(em);
-    }
-    wrap.appendChild(span);
-    wrap.appendChild(inputEl);
-    return wrap;
-  }
+  function captureForm(question, card, waHref) {
+    uid += 1;
+    var ids = {
+      name: 'mkb-name-' + uid,
+      phone: 'mkb-phone-' + uid,
+      q: 'mkb-q-' + uid,
+      status: 'mkb-status-' + uid,
+      privacy: 'mkb-privacy-' + uid
+    };
 
-  function captureForm(question, card, waHref, canPost) {
     var form = el('form', 'mkb-capture', { novalidate: 'novalidate', 'aria-label': 'Leave your number and the team will reply' });
 
-    var nameIn = el('input', 'mkb-capture-input', { type: 'text', name: 'name', autocomplete: 'name', maxlength: '60', placeholder: 'Your name' });
-    var phoneIn = el('input', 'mkb-capture-input', { type: 'tel', name: 'phone', inputmode: 'tel', autocomplete: 'tel', maxlength: '20', placeholder: 'Phone number', required: 'required', 'aria-required': 'true' });
-    var qIn = el('textarea', 'mkb-capture-input mkb-capture-q', { name: 'question', rows: '2', maxlength: '500' });
+    var status = el('p', 'mkb-capture-status', { id: ids.status, role: 'status', 'aria-live': 'polite' });
+    var privacy = el('p', 'mkb-capture-privacy', { id: ids.privacy });
+    privacy.textContent = 'We use your number only to reply about this enquiry. No marketing, no sharing.';
+
+    function makeField(labelText, hintText, control, describedBy) {
+      var wrap = el('div', 'mkb-field');
+      var label = el('label', 'mkb-field-label', { for: control.id });
+      label.textContent = labelText;
+      if (hintText) {
+        var em = el('span', 'mkb-field-hint');
+        em.textContent = ' ' + hintText;
+        label.appendChild(em);
+      }
+      wrap.appendChild(label);
+      wrap.appendChild(control);
+      if (describedBy) control.setAttribute('aria-describedby', describedBy);
+      return wrap;
+    }
+
+    var nameIn = el('input', 'mkb-capture-input', { type: 'text', id: ids.name, name: 'name', autocomplete: 'name', maxlength: '60', placeholder: 'Your name' });
+    var phoneIn = el('input', 'mkb-capture-input', { type: 'tel', id: ids.phone, name: 'phone', inputmode: 'tel', autocomplete: 'tel', maxlength: '20', placeholder: '98765 43210', required: 'required', 'aria-required': 'true' });
+    var qIn = el('textarea', 'mkb-capture-input mkb-capture-q', { id: ids.q, name: 'question', rows: '2', maxlength: '500' });
     qIn.value = question || '';
 
     var pair = el('div', 'mkb-capture-pair');
-    pair.appendChild(field('Name', nameIn, '(optional)'));
-    pair.appendChild(field('Phone', phoneIn));
+    pair.appendChild(makeField('Name', '(optional)', nameIn));
+    pair.appendChild(makeField('Phone', '(required)', phoneIn, ids.status));
     form.appendChild(pair);
-    form.appendChild(field('Your question', qIn));
+    form.appendChild(makeField('Your question', '', qIn));
 
     var btn = el('button', 'mkb-capture-submit', { type: 'submit' });
     btn.textContent = 'Send to MiniBreaks';
     form.appendChild(btn);
-
-    var status = el('p', 'mkb-capture-status', { role: 'status', 'aria-live': 'polite' });
     form.appendChild(status);
-
-    var privacy = el('p', 'mkb-capture-privacy');
-    privacy.textContent = 'Your number is used only to reply about this enquiry.';
     form.appendChild(privacy);
 
     function say(msg, bad) {
       status.textContent = msg || '';
       status.setAttribute('data-bad', bad ? 'true' : 'false');
     }
+    function markPhone(bad) {
+      if (bad) phoneIn.setAttribute('aria-invalid', 'true');
+      else phoneIn.removeAttribute('aria-invalid');
+    }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (card.getAttribute('data-state') === 'sending' || card.getAttribute('data-state') === 'sent') return;
+      var state = card.getAttribute('data-state');
+      if (state === 'sending' || state === 'sent') return;
 
       var name = nameIn.value.trim();
       var phone = phoneIn.value.trim();
       var q = qIn.value.trim() || question || '';
-      var digits = phone.replace(/\D/g, '');
 
-      if (digits.length < 10 || digits.length > 13) {
-        card.setAttribute('data-state', 'invalid');
-        say('Add a phone number we can reach you on.', true);
+      // empty
+      if (!phone) {
+        card.setAttribute('data-state', 'empty');
+        markPhone(true);
+        say('Add a phone number so the team can reply.', true);
         phoneIn.focus();
         return;
       }
+      // invalid
+      if (!isIndianMobile(phone)) {
+        card.setAttribute('data-state', 'invalid');
+        markPhone(true);
+        say('That is not a 10-digit Indian mobile number. Use 98765 43210, or +91 and the number.', true);
+        phoneIn.focus();
+        return;
+      }
+      markPhone(false);
 
-      if (!canPost) {
-        card.setAttribute('data-state', 'preview');
-        say('Preview only: this form is not connected to a mailbox yet.', true);
+      // no destination agreed yet: say so, do not pretend to send
+      if (!CAPTURE_ENDPOINT) {
+        card.setAttribute('data-state', 'not-connected');
+        say('Not connected yet, so nothing was sent. Use WhatsApp above and the team will answer there.', true);
         return;
       }
 
       card.setAttribute('data-state', 'sending');
       btn.disabled = true;
+      btn.setAttribute('aria-disabled', 'true');
+      btn.setAttribute('aria-busy', 'true');
       btn.textContent = 'Sending\u2026';
-      say('', false);
+      say('Sending\u2026', false);
 
       fetch(CAPTURE_ENDPOINT, {
         method: 'POST',
@@ -294,15 +338,20 @@
         .then(function (r) { return r.text(); })
         .then(function (body) {
           var ok = true;
-          try { var j = JSON.parse(body); if (j && j.ok === false) ok = false; } catch (err) { /* not JSON: treat a 2xx as delivered */ }
+          try { var j = JSON.parse(body); if (j && j.ok === false) ok = false; } catch (err) { /* not JSON: a 2xx counts as delivered */ }
           if (!ok) throw new Error('rejected');
           card.setAttribute('data-state', 'sent');
-          form.parentNode.replaceChild(doneBlock(name, waHref), form);
+          var done = doneBlock(name, waHref);
+          form.parentNode.replaceChild(done, form);
+          done.setAttribute('tabindex', '-1');
+          done.focus();
           scrollToEnd();
         })
         .catch(function () {
           card.setAttribute('data-state', 'error');
           btn.disabled = false;
+          btn.removeAttribute('aria-disabled');
+          btn.removeAttribute('aria-busy');
           btn.textContent = 'Try again';
           say('That did not go through.' + (waHref ? ' Use WhatsApp above, or try once more.' : ' Please try once more.'), true);
         });
@@ -312,7 +361,7 @@
   }
 
   function doneBlock(name, waHref) {
-    var box = el('div', 'mkb-capture-done');
+    var box = el('div', 'mkb-capture-done', { role: 'status' });
     var p = el('p');
     p.textContent = 'Sent.' + (name ? ' Thanks, ' + name.split(' ')[0] + '.' : '') + ' The team will reply about this enquiry.';
     box.appendChild(p);
